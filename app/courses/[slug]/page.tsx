@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: PageProps<"/courses/[slug]">)
   const { slug } = await params;
   const course = getCourse(slug);
   return {
-    title: course ? `${course.title} — أكاديمية الشريف` : "الدورة غير موجودة",
+    title: course ? `${course.title} — FADx` : "الدورة غير موجودة",
   };
 }
 
@@ -51,10 +51,10 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
 
                 <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink/70">
                   <span className="flex items-center gap-2">
-                    <span className="grid size-8 place-items-center rounded-full bg-brand-soft text-xs font-bold text-brand-dark">
-                      م
+                    <span className="grid size-8 place-items-center rounded-full bg-brand text-xs font-bold text-white">
+                      F
                     </span>
-                    {teacher.name}
+                    {teacher.name || "FADx"}
                   </span>
                   <span className="tnum">{course.lessonsCount} درس</span>
                   <span className="tnum">{course.hours}</span>
@@ -175,7 +175,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
 
       <footer className="border-t border-line bg-paper">
         <div className="mx-auto max-w-6xl px-5 py-6 text-xs text-muted">
-          © ٢٠٢٦ أكاديمية الشريف — كل الحقوق محفوظة
+          © ٢٠٢٦ FADx — كل الحقوق محفوظة
         </div>
       </footer>
     </>
