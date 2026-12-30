@@ -137,7 +137,7 @@ export function WeekFlip({ days, initialIndex }: { days: WeekDay[]; initialIndex
           </div>
 
           {current.items.length === 0 ? (
-            <p className="py-8 text-center text-[11px] text-muted">مفيش حاجة في اليوم ده.</p>
+            <p className="py-2 text-[10px] text-muted">مفيش مهام في اليوم ده.</p>
           ) : (
             <ul className="mt-3 space-y-2">
               {current.items.map((item) => (

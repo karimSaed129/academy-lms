@@ -51,7 +51,7 @@ export function ContinueSlab(props: SlabProps) {
       if (disposed) return;
 
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.05;
 
@@ -94,8 +94,8 @@ export function ContinueSlab(props: SlabProps) {
       scene.add(grid);
 
       const shape = new THREE.Shape();
-      const w = 3.1;
-      const h = 2.05;
+      const w = 4.9;
+      const h = 2.6;
       const r = 0.24;
       shape.moveTo(-w / 2 + r, -h / 2);
       shape.lineTo(w / 2 - r, -h / 2);
@@ -119,24 +119,38 @@ export function ContinueSlab(props: SlabProps) {
 
       const material = new THREE.MeshPhysicalMaterial({
         color: 0x24344f,
-        metalness: 0.3,
-        roughness: 0.06,
+        metalness: 0.25,
+        roughness: 0.07,
         ior: 1.45,
         clearcoat: 1,
         clearcoatRoughness: 0.04,
         transparent: true,
-        opacity: 0.62,
+        opacity: 0.42,
       });
 
       const slab = new THREE.Mesh(geometry, material);
       const group = new THREE.Group();
       group.add(slab);
-      group.position.set(-1.05, 0.05, 0);
+
+      // طبقة تانية أعمق ورا البلاطة — عمق مش زخرفة
+      const backPlate = new THREE.Mesh(
+        geometry,
+        new THREE.MeshPhysicalMaterial({
+          color: 0x18243a,
+          roughness: 0.3,
+          metalness: 0.1,
+          transparent: true,
+          opacity: 0.5,
+        }),
+      );
+      backPlate.position.set(0.06, -0.06, -0.42);
+      backPlate.scale.setScalar(0.985);
+      group.add(backPlate);
 
       // حرف جولد رفيع حوالين البلاطة
       const rim = new THREE.LineSegments(
         new THREE.EdgesGeometry(geometry),
-        new THREE.LineBasicMaterial({ color: 0xd8b45f, transparent: true, opacity: 0.34 }),
+        new THREE.LineBasicMaterial({ color: 0xd8b45f, transparent: true, opacity: 0.55 }),
       );
       group.add(rim);
       scene.add(group);
@@ -157,8 +171,8 @@ export function ContinueSlab(props: SlabProps) {
         const rect = host.getBoundingClientRect();
         const px = (event.clientX - rect.left) / rect.width - 0.5;
         const py = (event.clientY - rect.top) / rect.height - 0.5;
-        state.tx = py * 0.22;
-        state.ty = px * 0.34;
+        state.tx = py * 0.07;
+        state.ty = px * 0.11;
       };
       const onLeave = () => {
         state.tx = 0;
@@ -174,6 +188,12 @@ export function ContinueSlab(props: SlabProps) {
         renderer.setSize(width, height, false);
         camera.aspect = width / height;
         camera.updateProjectionMatrix();
+
+        // نخلي البلاطة تملا الكارت (مع هامش صغير) بدل ما تبقى مستطيل صغير في النص
+        const visibleHeight = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
+        const visibleWidth = visibleHeight * camera.aspect;
+        const k = Math.min((visibleWidth * 0.95) / w, (visibleHeight * 0.88) / h);
+        group.scale.setScalar(k);
       };
       resize();
       const observer = new ResizeObserver(resize);
@@ -186,9 +206,13 @@ export function ContinueSlab(props: SlabProps) {
       io.observe(host);
 
       const clock = new THREE.Clock();
+      let lastPaint = 0;
       const render = () => {
         raf = requestAnimationFrame(render);
         if (!visible || document.hidden) return;
+        const now = performance.now();
+        if (now - lastPaint < 32) return;
+        lastPaint = now;
         const t = clock.getElapsedTime();
         state.rx += (state.tx - state.rx) * 0.08;
         state.ry += (state.ty - state.ry) * 0.08;
@@ -242,7 +266,7 @@ export function ContinueSlab(props: SlabProps) {
     <section
       ref={hostRef}
       className="relative overflow-hidden rounded-[14px] border border-[#e7e9ee]/10 bg-[#0b1220]"
-      style={{ minHeight: 220 }}
+      style={{ minHeight: 240 }}
     >
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
 
@@ -260,7 +284,7 @@ export function ContinueSlab(props: SlabProps) {
         />
       ) : null}
 
-      <div className="relative flex min-h-[220px] flex-col justify-between p-5 sm:p-6">
+      <div className="relative flex min-h-[240px] flex-col justify-between p-5 sm:p-6">
         <div className="flex items-baseline justify-between">
           <span className="font-mono text-[9px] tracking-[0.18em] text-[#e7e9ee]/40">CONTINUE</span>
           <span className="font-mono text-[10px] text-[#e7e9ee]/45 tnum">{props.progressPct}%</span>

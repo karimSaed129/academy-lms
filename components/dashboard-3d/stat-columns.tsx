@@ -39,7 +39,7 @@ export function StatColumns({ stats }: { stats: Stat[] }) {
       if (disposed) return;
 
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 
       const scene = new THREE.Scene();
       const camera = new THREE.OrthographicCamera(-2, 2, 1.25, -1.25, 0.1, 20);
@@ -117,15 +117,15 @@ export function StatColumns({ stats }: { stats: Stat[] }) {
 
       const start = performance.now();
       const duration = reduced ? 1 : 900;
-      const clock = new THREE.Clock();
 
       const render = () => {
-        raf = requestAnimationFrame(render);
-        if (!visible || document.hidden) return;
+        if (!visible || document.hidden) {
+          raf = requestAnimationFrame(render);
+          return;
+        }
         const elapsed = performance.now() - start;
         const t = Math.min(1, elapsed / duration);
         const eased = 1 - Math.pow(1 - t, 3);
-        const idle = Math.sin(clock.getElapsedTime() * 0.6) * 0.02;
 
         for (const column of columns) {
           const height = Math.max(0.001, column.target * eased);
@@ -133,8 +133,12 @@ export function StatColumns({ stats }: { stats: Stat[] }) {
           column.mesh.position.y = -0.99 + height / 2;
           column.cap.position.y = -0.99 + height;
         }
-        group.rotation.y = idle * 0.6;
         renderer.render(scene, camera);
+
+        // الأنيميشن خلص؟ نوقف اللوب خالص — الكانفس ثابت بعد كده
+        if (t < 1) {
+          raf = requestAnimationFrame(render);
+        }
       };
       render();
       setMode("webgl");
@@ -183,22 +187,18 @@ export function StatColumns({ stats }: { stats: Stat[] }) {
         <div className="pointer-events-none absolute inset-x-0 bottom-0 grid grid-cols-4 gap-1">
           {stats.map((stat) => (
             <div key={stat.key} className="text-center">
-              <p className="font-mono text-[13px] font-medium leading-none text-ink tnum">
+              <p className="font-mono text-[19px] font-medium leading-none text-ink tnum">
                 {stat.value}
                 <span className="ms-0.5 text-[9px] text-muted">{stat.key === "watch" ? "س" : "%"}</span>
               </p>
-              <p className="mt-1 truncate text-[9px] leading-tight text-muted">{stat.label}</p>
+              <p className="mt-1 whitespace-nowrap text-[9px] leading-tight text-muted">{stat.label}</p>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="mt-3 space-y-2 border-t border-line pt-3">
-        {stats.map((stat) => (
-          <p key={stat.key} className="text-[10px] leading-relaxed text-muted">
-            <span className="text-ink/60">{stat.label}:</span> {stat.scale}
-          </p>
-        ))}
+      <div className="mt-2 border-t border-line pt-2">
+        <p className="text-[9px] leading-relaxed text-muted">الأرقام من تقدمك الفعلي · النسبة من ١٠٠</p>
       </div>
     </div>
   );
