@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import type * as ThreeTypes from "three";
 
 type SlabProps = {
   moduleTitle: string;
@@ -210,7 +211,7 @@ export function ContinueSlab(props: SlabProps) {
         geometry.dispose();
         material.dispose();
         rim.geometry.dispose();
-        (rim.material as THREE.Material).dispose();
+        (rim.material as ThreeTypes.Material).dispose();
         glowTexture.dispose();
         renderer.dispose();
       };

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type * as ThreeTypes from "three";
 
 type Stat = { key: string; label: string; value: string; scale: string };
 
@@ -61,7 +62,7 @@ export function StatColumns({ stats }: { stats: Stat[] }) {
         return Math.min(1, Math.max(0.04, raw / 100));
       });
 
-      const columns: { mesh: THREE.Mesh; cap: THREE.Mesh; target: number }[] = [];
+      const columns: { mesh: ThreeTypes.Mesh; cap: ThreeTypes.Mesh; target: number }[] = [];
       const columnMaterial = new THREE.MeshPhysicalMaterial({
         color: 0x1b2a44,
         roughness: 0.22,
