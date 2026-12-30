@@ -347,15 +347,15 @@ export function LessonPlayer(data: LessonPlayerData) {
                   />
                 ) : (
                   <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-6 text-center">
-                    <span className="grid size-12 place-items-center rounded-full border border-white/20 text-white/55">
+                    <span className="grid size-12 place-items-center rounded-full border border-[#e7e9ee]/20 text-[#e7e9ee]/55">
                       <IconPlay className="size-4" />
                     </span>
-                    <p className="mt-1 text-[13px] font-semibold text-white/80">الفيديو لسه مش مرفوع</p>
-                    <p className="max-w-xs text-[11px] leading-relaxed text-white/40">
+                    <p className="mt-1 text-[13px] font-semibold text-[#e7e9ee]/80">الفيديو لسه مش مرفوع</p>
+                    <p className="max-w-xs text-[11px] leading-relaxed text-[#e7e9ee]/40">
                       الدرس محفوظ في مكانه في المنهج، والفيديو بيتضاف هنا قبل ما الدورة تفتح.
                     </p>
                     {lessonDuration > 0 ? (
-                      <span className="mt-1 font-mono text-[10px] tracking-[0.14em] text-white/40">{clock(lessonDuration)}</span>
+                      <span className="mt-1 font-mono text-[10px] tracking-[0.14em] text-[#e7e9ee]/40">{clock(lessonDuration)}</span>
                     ) : null}
                   </div>
                 )}
@@ -435,7 +435,7 @@ export function LessonPlayer(data: LessonPlayerData) {
 
           {/* الفصول — عمود ضيق على الشمال */}
           <aside className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:sticky lg:top-[4.5rem]">
-            <div className="hidden lg:block border border-line bg-white/90">
+            <div className="hidden lg:block border border-line bg-[#e7e9ee]/90">
               <div className="flex items-baseline justify-between border-b border-line px-3 py-2.5">
                 <h2 className="text-[12px] font-bold text-ink">فصول الحصة</h2>
                 <span className="font-mono text-[10px] text-muted tnum">
@@ -447,7 +447,7 @@ export function LessonPlayer(data: LessonPlayerData) {
               </div>
             </div>
 
-            <details className="border border-line bg-white/90 lg:hidden">
+            <details className="border border-line bg-[#e7e9ee]/90 lg:hidden">
               <summary className="flex cursor-pointer list-none items-baseline justify-between px-3 py-2.5">
                 <span className="text-[12px] font-bold text-ink">فصول الحصة</span>
                 <span className="font-mono text-[10px] text-muted tnum">

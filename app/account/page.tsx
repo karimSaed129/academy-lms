@@ -85,19 +85,19 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
         {/* العمود العريض */}
         <div className="min-w-0 space-y-6 lg:col-span-8">
           {/* كارت الاستكمال — السطح الزجاجي الوحيد هنا */}
-          <section className="glass-dark glass-shine overflow-hidden rounded-[14px] p-5 text-white sm:p-6">
+          <section className="glass-dark glass-shine overflow-hidden rounded-[14px] p-5 text-[#e7e9ee] sm:p-6">
             {card.state === "continue" ? (
               <>
                 <div className="flex items-baseline justify-between">
-                  <span className="font-mono text-[9px] tracking-[0.18em] text-white/40">CONTINUE</span>
-                  <span className="font-mono text-[10px] text-white/45 tnum">{card.progressPct}%</span>
+                  <span className="font-mono text-[9px] tracking-[0.18em] text-[#e7e9ee]/40">CONTINUE</span>
+                  <span className="font-mono text-[10px] text-[#e7e9ee]/45 tnum">{card.progressPct}%</span>
                 </div>
 
-                <p className="mt-3 text-[11px] text-white/45">{card.moduleTitle}</p>
+                <p className="mt-3 text-[11px] text-[#e7e9ee]/45">{card.moduleTitle}</p>
                 <h2 className="mt-1 max-w-lg text-[20px] font-bold leading-snug sm:text-[24px]">{card.lessonTitle}</h2>
 
-                <div className="mt-4 h-px w-full bg-white/15">
-                  <div className="h-px bg-white/75" style={{ width: `${card.progressPct}%` }} />
+                <div className="mt-4 h-px w-full bg-[#e7e9ee]/15">
+                  <div className="h-px bg-[#e7e9ee]/75" style={{ width: `${card.progressPct}%` }} />
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -107,18 +107,18 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
                   >
                     كمّل من <span className="font-mono tnum">{clock(card.positionSeconds)}</span>
                   </Link>
-                  <span className="text-[11px] text-white/45">{card.courseTitle}</span>
+                  <span className="text-[11px] text-[#e7e9ee]/45">{card.courseTitle}</span>
                 </div>
 
-                <p className="mt-3 font-mono text-[10px] tracking-[0.08em] text-white/35">
+                <p className="mt-3 font-mono text-[10px] tracking-[0.08em] text-[#e7e9ee]/35">
                   {dashboard.dueAssignment ? `DUE · ${dashboard.dueAssignment.title}` : "NO DUE WORK"}
                 </p>
               </>
             ) : card.state === "expired" ? (
               <>
-                <span className="font-mono text-[9px] tracking-[0.18em] text-white/40">SUBSCRIPTION</span>
+                <span className="font-mono text-[9px] tracking-[0.18em] text-[#e7e9ee]/40">SUBSCRIPTION</span>
                 <h2 className="mt-3 text-[20px] font-bold leading-snug sm:text-[24px]">اشتراكك خلص</h2>
-                <p className="mt-1 max-w-md text-[12px] leading-relaxed text-white/55">
+                <p className="mt-1 max-w-md text-[12px] leading-relaxed text-[#e7e9ee]/55">
                   الدروس في «{card.courseTitle}» مقفولة لحد ما تجدد. كل تقدمك محفوظ وبيبدأ من نفس اللحظة.
                 </p>
                 <Link
@@ -130,9 +130,9 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
               </>
             ) : (
               <>
-                <span className="font-mono text-[9px] tracking-[0.18em] text-white/40">START</span>
+                <span className="font-mono text-[9px] tracking-[0.18em] text-[#e7e9ee]/40">START</span>
                 <h2 className="mt-3 text-[20px] font-bold leading-snug sm:text-[24px]">ابدأ أول دورة ليك</h2>
-                <p className="mt-1 max-w-md text-[12px] leading-relaxed text-white/55">
+                <p className="mt-1 max-w-md text-[12px] leading-relaxed text-[#e7e9ee]/55">
                   اشترك في دورة، والوصول بيتفتح بعد موافقة المدرس على الدفع.
                 </p>
                 <Link
