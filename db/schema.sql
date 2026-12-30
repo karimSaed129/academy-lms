@@ -682,8 +682,12 @@ grant usage on schema public to anon, authenticated;
 
 -- قراءة عامة للمحتوى (RLS بتخفي غير المنشور)
 grant select on public.courses, public.modules, public.lessons,
-                public.teacher_profiles, public.subscription_plans
+                public.subscription_plans
   to anon, authenticated;
+
+-- بيانات المدرس: قراءة للمسجلين، وتعديل لصاحبها بس (RLS)
+grant select on public.teacher_profiles to authenticated;
+grant insert, update on public.teacher_profiles to authenticated;
 
 -- جداول المستخدم
 grant select, insert, update on public.profiles to authenticated;
