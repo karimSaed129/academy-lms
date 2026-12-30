@@ -57,7 +57,7 @@ export function ContinueSlab(props: SlabProps) {
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(30, 2, 0.1, 100);
-      camera.position.set(0, 0.55, 6.6);
+      camera.position.set(0, 0.35, 5.4);
       camera.lookAt(0, 0, 0);
 
       // خلفية جوه المشهد — الزجاج محتاج حاجة وراه يعكسها ويكسرها
@@ -94,8 +94,8 @@ export function ContinueSlab(props: SlabProps) {
       scene.add(grid);
 
       const shape = new THREE.Shape();
-      const w = 4.7;
-      const h = 2.55;
+      const w = 3.1;
+      const h = 2.05;
       const r = 0.24;
       shape.moveTo(-w / 2 + r, -h / 2);
       shape.lineTo(w / 2 - r, -h / 2);
@@ -108,7 +108,7 @@ export function ContinueSlab(props: SlabProps) {
       shape.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
 
       const geometry = new THREE.ExtrudeGeometry(shape, {
-        depth: 0.3,
+        depth: 0.24,
         bevelEnabled: true,
         bevelThickness: 0.06,
         bevelSize: 0.06,
@@ -118,22 +118,20 @@ export function ContinueSlab(props: SlabProps) {
       geometry.center();
 
       const material = new THREE.MeshPhysicalMaterial({
-        color: 0x16243c,
-        metalness: 0,
-        roughness: 0.14,
-        transmission: 0.92,
-        thickness: 1.15,
-        ior: 1.44,
+        color: 0x24344f,
+        metalness: 0.3,
+        roughness: 0.06,
+        ior: 1.45,
         clearcoat: 1,
-        clearcoatRoughness: 0.1,
-        attenuationColor: new THREE.Color(0x1d3050),
-        attenuationDistance: 2.4,
+        clearcoatRoughness: 0.04,
         transparent: true,
+        opacity: 0.62,
       });
 
       const slab = new THREE.Mesh(geometry, material);
       const group = new THREE.Group();
       group.add(slab);
+      group.position.set(-1.05, 0.05, 0);
 
       // حرف جولد رفيع حوالين البلاطة
       const rim = new THREE.LineSegments(
