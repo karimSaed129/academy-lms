@@ -36,11 +36,28 @@ export async function createOrder(_prev: OrderState, formData: FormData): Promis
 
   const { data: course } = await supabase
     .from("courses")
-    .select("id, price, currency")
+    .select("id, price, currency, teacher_id")
     .eq("id", courseId)
     .maybeSingle();
 
   if (!course) return { error: "الدورة مش موجودة." };
+
+  // التحقق من إن طريقة الدفع دي معمول لها إعداد فعلي عند المدرس
+  const { data: teacher } = await supabase
+    .from("teacher_profiles")
+    .select("instapay_handle, vodafone_cash_number, bank_iban")
+    .eq("user_id", course.teacher_id)
+    .maybeSingle();
+
+  const methodConfigured: Record<Method, boolean> = {
+    instapay: Boolean(teacher?.instapay_handle),
+    vodafone_cash: Boolean(teacher?.vodafone_cash_number),
+    bank_transfer: Boolean(teacher?.bank_iban),
+  };
+
+  if (!methodConfigured[method]) {
+    return { error: "طريقة الدفع دي مش متاحة حاليًا. اختار طريقة تانية." };
+  }
 
   const { data: pending } = await supabase
     .from("orders")

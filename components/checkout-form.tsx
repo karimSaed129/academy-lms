@@ -3,20 +3,18 @@
 import { useActionState } from "react";
 import { createOrder, type OrderState } from "@/app/actions/orders";
 
-const methods = [
-  { id: "instapay", label: "إنستاباي" },
-  { id: "vodafone_cash", label: "فودافون كاش" },
-  { id: "bank_transfer", label: "تحويل بنكي" },
-];
+export type PaymentMethodOption = { id: string; label: string };
 
 export function CheckoutForm({
   courseId,
   price,
   currency,
+  methods,
 }: {
   courseId: string;
   price: number;
   currency: string;
+  methods: PaymentMethodOption[];
 }) {
   const [state, formAction, pending] = useActionState<OrderState, FormData>(createOrder, null);
 
@@ -32,12 +30,19 @@ export function CheckoutForm({
       <fieldset className="mt-4">
         <legend className="mb-2 text-sm font-medium text-ink/80">حوّلت إزاي؟</legend>
         <div className="space-y-2">
-          {methods.map((method) => (
+          {methods.map((method, index) => (
             <label
               key={method.id}
               className="flex cursor-pointer items-center gap-3 rounded-xl border border-line px-3 py-2 text-sm hover:border-brand"
             >
-              <input type="radio" name="method" value={method.id} required className="accent-brand" />
+              <input
+                type="radio"
+                name="method"
+                value={method.id}
+                required
+                defaultChecked={methods.length === 1 && index === 0}
+                className="accent-brand"
+              />
               {method.label}
             </label>
           ))}

@@ -29,6 +29,31 @@ export default async function CheckoutPage({ params }: PageProps<"/checkout/[slu
     .eq("user_id", course.teacher_id)
     .maybeSingle();
 
+  const paymentOptions = [
+    {
+      id: "instapay",
+      label: "إنستاباي",
+      detail: teacher?.instapay_handle ?? null,
+      hint: "تحويل فوري من تطبيق بنكك",
+    },
+    {
+      id: "vodafone_cash",
+      label: "فودافون كاش",
+      detail: teacher?.vodafone_cash_number ?? null,
+      hint: "تحويل من المحفظة",
+    },
+    {
+      id: "bank_transfer",
+      label: "تحويل بنكي",
+      detail: teacher?.bank_iban ?? null,
+      hint: teacher?.bank_name ? `${teacher.bank_name}${teacher.bank_account_name ? " · " + teacher.bank_account_name : ""}` : "تحويل على حساب المدرس",
+    },
+  ].map((option) => ({ ...option, available: Boolean(option.detail) }));
+
+  const availableMethods = paymentOptions
+    .filter((option) => option.available)
+    .map((option) => ({ id: option.id, label: option.label }));
+
   const { data: existing } = await supabase
     .from("orders")
     .select("id, status")
@@ -68,23 +93,32 @@ export default async function CheckoutPage({ params }: PageProps<"/checkout/[slu
             </div>
 
             <dl className="mt-5 space-y-3 text-sm">
-              <div className="rounded-xl border border-line bg-paper p-3">
-                <dt className="font-semibold text-ink">إنستاباي</dt>
-                <dd className="text-ink/70">{teacher?.instapay_handle ?? "بيانات التحويل هتظهر قريب"}</dd>
-              </div>
-              <div className="rounded-xl border border-line bg-paper p-3">
-                <dt className="font-semibold text-ink">فودافون كاش</dt>
-                <dd className="text-ink/70">{teacher?.vodafone_cash_number ?? "بيانات التحويل هتظهر قريب"}</dd>
-              </div>
-              <div className="rounded-xl border border-line bg-paper p-3">
-                <dt className="font-semibold text-ink">تحويل بنكي</dt>
-                <dd className="text-ink/70">
-                  {teacher?.bank_name ?? "—"}
-                  {teacher?.bank_account_name ? ` · ${teacher.bank_account_name}` : ""}
-                  <br />
-                  <span className="font-mono text-xs">{teacher?.bank_iban ?? ""}</span>
-                </dd>
-              </div>
+              {paymentOptions.map((option) => (
+                <div
+                  key={option.id}
+                  className={
+                    option.available
+                      ? "rounded-xl border border-line bg-paper p-3"
+                      : "rounded-xl border border-dashed border-line bg-paper/60 p-3 opacity-70"
+                  }
+                >
+                  <dt className="flex items-center justify-between gap-2 font-semibold text-ink">
+                    <span>{option.label}</span>
+                    {option.available ? null : (
+                      <span className="rounded-full bg-line px-2 py-0.5 text-[11px] font-semibold text-ink/60">
+                        لسه مش متاح
+                      </span>
+                    )}
+                  </dt>
+                  <dd className={option.available ? "text-ink/70" : "text-xs text-muted"}>
+                    {option.available ? (
+                      <span className={option.id === "bank_transfer" ? "font-mono text-xs" : ""}>{option.detail}</span>
+                    ) : (
+                      option.hint
+                    )}
+                  </dd>
+                </div>
+              ))}
             </dl>
           </div>
 
@@ -103,8 +137,20 @@ export default async function CheckoutPage({ params }: PageProps<"/checkout/[slu
                 روح لحسابي
               </Link>
             </div>
+          ) : availableMethods.length === 0 ? (
+            <div className="h-fit rounded-2xl border border-line bg-white p-6">
+              <h2 className="text-lg font-extrabold text-ink">الدفع مش متاح دلوقتي</h2>
+              <p className="mt-2 text-sm text-ink/70">
+                المدرس لسه بيجهّز حسابات التحويل. جرّب تاني بعد شوية أو كلّمه مباشرة.
+              </p>
+            </div>
           ) : (
-            <CheckoutForm courseId={course.id} price={Number(course.price)} currency={course.currency} />
+            <CheckoutForm
+              courseId={course.id}
+              price={Number(course.price)}
+              currency={course.currency}
+              methods={availableMethods}
+            />
           )}
         </div>
       </main>
