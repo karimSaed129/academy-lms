@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type * as ThreeTypes from "three";
 
 type SlabProps = {
   moduleTitle: string;
@@ -125,7 +124,7 @@ export function ContinueSlab(props: SlabProps) {
         clearcoat: 1,
         clearcoatRoughness: 0.04,
         transparent: true,
-        opacity: 0.42,
+        opacity: 0.5,
       });
 
       const slab = new THREE.Mesh(geometry, material);
@@ -147,12 +146,6 @@ export function ContinueSlab(props: SlabProps) {
       backPlate.scale.setScalar(0.985);
       group.add(backPlate);
 
-      // حرف جولد رفيع حوالين البلاطة
-      const rim = new THREE.LineSegments(
-        new THREE.EdgesGeometry(geometry),
-        new THREE.LineBasicMaterial({ color: 0xd8b45f, transparent: true, opacity: 0.55 }),
-      );
-      group.add(rim);
       scene.add(group);
 
       scene.add(new THREE.AmbientLight(0x8fa4c8, 0.7));
@@ -173,10 +166,12 @@ export function ContinueSlab(props: SlabProps) {
         const py = (event.clientY - rect.top) / rect.height - 0.5;
         state.tx = py * 0.07;
         state.ty = px * 0.11;
+        moving = true;
       };
       const onLeave = () => {
         state.tx = 0;
         state.ty = 0;
+        moving = true;
       };
       host.addEventListener("pointermove", onMove);
       host.addEventListener("pointerleave", onLeave);
@@ -192,7 +187,7 @@ export function ContinueSlab(props: SlabProps) {
         // نخلي البلاطة تملا الكارت (مع هامش صغير) بدل ما تبقى مستطيل صغير في النص
         const visibleHeight = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
         const visibleWidth = visibleHeight * camera.aspect;
-        const k = Math.min((visibleWidth * 0.95) / w, (visibleHeight * 0.88) / h);
+        const k = Math.max(visibleWidth / w, visibleHeight / h) * 1.06;
         group.scale.setScalar(k);
       };
       resize();
@@ -205,21 +200,19 @@ export function ContinueSlab(props: SlabProps) {
       });
       io.observe(host);
 
-      const clock = new THREE.Clock();
-      let lastPaint = 0;
+      let moving = true;
       const render = () => {
         raf = requestAnimationFrame(render);
         if (!visible || document.hidden) return;
-        const now = performance.now();
-        if (now - lastPaint < 32) return;
-        lastPaint = now;
-        const t = clock.getElapsedTime();
-        state.rx += (state.tx - state.rx) * 0.08;
-        state.ry += (state.ty - state.ry) * 0.08;
-        group.rotation.x = state.rx + Math.sin(t * 0.5) * 0.02;
+        const dRx = state.tx - state.rx;
+        const dRy = state.ty - state.ry;
+        if (!moving && Math.abs(dRx) < 0.0006 && Math.abs(dRy) < 0.0006) return;
+        state.rx += dRx * 0.12;
+        state.ry += dRy * 0.12;
+        group.rotation.x = state.rx;
         group.rotation.y = state.ry;
-        group.position.y = Math.sin(t * 0.7) * 0.05;
         renderer.render(scene, camera);
+        moving = Math.abs(state.tx - state.rx) > 0.0006 || Math.abs(state.ty - state.ry) > 0.0006;
       };
       render();
       setMode("webgl");
@@ -232,8 +225,6 @@ export function ContinueSlab(props: SlabProps) {
         host.removeEventListener("pointerleave", onLeave);
         geometry.dispose();
         material.dispose();
-        rim.geometry.dispose();
-        (rim.material as ThreeTypes.Material).dispose();
         glowTexture.dispose();
         renderer.dispose();
       };
@@ -265,7 +256,7 @@ export function ContinueSlab(props: SlabProps) {
   return (
     <section
       ref={hostRef}
-      className="relative overflow-hidden rounded-[14px] border border-[#e7e9ee]/10 bg-[#0b1220]"
+      className="relative overflow-hidden rounded-[14px] border border-brand/25 bg-[#0b1220]"
       style={{ minHeight: 240 }}
     >
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
