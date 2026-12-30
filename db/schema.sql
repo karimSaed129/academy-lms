@@ -706,3 +706,34 @@ grant insert, update, delete on public.courses, public.modules, public.lessons,
 grant update on public.orders, public.payments, public.enrollments,
                 public.assignment_submissions
   to authenticated;
+
+-- ============================ التخزين: إثباتات التحويل ======================
+-- bucket خاص (مش عام): الطالب بيشوف صورته بس، والمدرس بيشوف صور طلباته.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('receipts', 'receipts', false, 5242880,
+        array['image/png','image/jpeg','image/webp','application/pdf'])
+on conflict (id) do update set public = false, file_size_limit = 5242880;
+
+drop policy if exists receipts_student_insert on storage.objects;
+create policy receipts_student_insert on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'receipts' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists receipts_student_read on storage.objects;
+create policy receipts_student_read on storage.objects
+  for select to authenticated
+  using (bucket_id = 'receipts' and owner = auth.uid());
+
+drop policy if exists receipts_teacher_read on storage.objects;
+create policy receipts_teacher_read on storage.objects
+  for select to authenticated
+  using (
+    bucket_id = 'receipts'
+    and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role in ('teacher','admin'))
+  );
+
+-- بيانات المدرس (وفيها حسابات استقبال الدفع) للمسجلين بس، مش للزوار
+drop policy if exists teacher_profiles_public_read on public.teacher_profiles;
+drop policy if exists teacher_profiles_authenticated_read on public.teacher_profiles;
+create policy teacher_profiles_authenticated_read on public.teacher_profiles
+  for select to authenticated using (true);

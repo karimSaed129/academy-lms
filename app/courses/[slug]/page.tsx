@@ -71,12 +71,12 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
                   <span className="pb-1 text-xs text-muted">دفعة واحدة</span>
                 </div>
 
-                <button
-                  type="button"
-                  className="mt-5 w-full rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-dark"
+                <Link
+                  href={`/checkout/${course.slug}`}
+                  className="mt-5 block w-full rounded-xl bg-brand px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-brand-dark"
                 >
                   اشترك في الدورة
-                </button>
+                </Link>
                 <p className="mt-3 text-xs leading-relaxed text-muted">
                   الدفع يدوي: بتحوّل على إنستاباي أو فودافون كاش أو تحويل بنكي، وترفع صورة التحويل.
                   الوصول بيتفتح بعد موافقة المدرس.

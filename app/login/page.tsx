@@ -8,7 +8,8 @@ export const instant = false;
 
 export const metadata = { title: "تسجيل الدخول — FADx" };
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: PageProps<"/login">) {
+  const { next } = await searchParams;
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   if (data.user) redirect("/account");
@@ -22,7 +23,7 @@ export default async function LoginPage() {
         </Link>
         <h1 className="text-2xl font-extrabold text-ink">تسجيل الدخول</h1>
         <p className="mb-6 mt-1 text-sm text-ink/70">ادخل على حسابك وكمّل من الدرس اللي وقفت عنده.</p>
-        <AuthForm mode="login" />
+        <AuthForm mode="login" next={typeof next === "string" ? next : undefined} />
       </div>
     </main>
   );

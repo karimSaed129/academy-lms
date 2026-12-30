@@ -4,14 +4,15 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { signIn, signUp, type AuthState } from "@/app/actions/auth";
 
-type Props = { mode: "login" | "signup" };
+type Props = { mode: "login" | "signup"; next?: string };
 
-export function AuthForm({ mode }: Props) {
+export function AuthForm({ mode, next }: Props) {
   const action = mode === "login" ? signIn : signUp;
   const [state, formAction, pending] = useActionState<AuthState, FormData>(action, null);
 
   return (
     <form action={formAction} className="space-y-4">
+      {next ? <input type="hidden" name="next" value={next} /> : null}
       {mode === "signup" && (
         <>
           <Field label="الاسم" name="full_name" type="text" placeholder="اسمك الكامل" required />

@@ -17,6 +17,7 @@ function readFields(formData: FormData) {
 
 export async function signIn(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const { email, password } = readFields(formData);
+  const next = String(formData.get("next") ?? "");
 
   if (!email || !password) {
     return { error: "اكتب الإيميل وكلمة السر." };
@@ -30,7 +31,7 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
   }
 
   revalidatePath("/", "layout");
-  redirect("/account");
+  redirect(next.startsWith("/") ? next : "/account");
 }
 
 export async function signUp(_prev: AuthState, formData: FormData): Promise<AuthState> {

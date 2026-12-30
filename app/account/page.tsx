@@ -9,7 +9,8 @@ export const instant = false;
 
 export const metadata = { title: "حسابي — FADx" };
 
-export default async function AccountPage() {
+export default async function AccountPage({ searchParams }: PageProps<"/account">) {
+  const { sent } = await searchParams;
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
 
@@ -35,6 +36,11 @@ export default async function AccountPage() {
     <>
       <SiteHeader />
       <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-10">
+        {sent === "1" && (
+          <div className="mb-6 rounded-xl border border-brand/30 bg-brand-soft px-4 py-3 text-sm text-brand-dark">
+            وصلنا طلبك وإثبات التحويل. المدرس بيراجعه، والوصول بيتفتح تلقائيًا بعد الموافقة.
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-extrabold text-ink">أهلاً {name}</h1>
