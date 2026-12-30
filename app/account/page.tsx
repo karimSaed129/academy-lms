@@ -2,6 +2,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { Backdrop } from "@/components/backdrop";
+import { ContinueSlab } from "@/components/dashboard-3d/continue-slab";
+import { StatColumns } from "@/components/dashboard-3d/stat-columns";
+import { WeekFlip, type WeekDay } from "@/components/dashboard-3d/week-flip";
 import { createClient } from "@/lib/supabase/server";
 import { getDashboard } from "@/lib/dashboard";
 import { signOut } from "@/app/actions/auth";
@@ -38,10 +41,19 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   const now = new Date();
 
   // خطة الأسبوع: يومين فاتوا + النهارده + 4 جايين، عشان المتأخر يبان بلونه
-  const days = Array.from({ length: 7 }, (_, index) => {
+  const days: WeekDay[] = Array.from({ length: 7 }, (_, index) => {
     const date = new Date(now);
     date.setDate(now.getDate() + index - 2);
-    return { date, key: dayKey(date), label: AR_DAYS[date.getDay()], dayNumber: date.getDate() };
+    const key = dayKey(date);
+    return {
+      key,
+      label: AR_DAYS[date.getDay()],
+      dayNumber: date.getDate(),
+      today: index === 2,
+      items: dashboard.week
+        .filter((item) => dayKey(new Date(item.at)) === key)
+        .map((item) => ({ id: item.id, title: item.title, kind: item.kind, at: item.at, state: item.state })),
+    };
   });
 
   const card = dashboard.continueCard;
@@ -84,116 +96,51 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
       <div className="mt-6 grid gap-6 lg:grid-cols-12 lg:gap-8">
         {/* العمود العريض */}
         <div className="min-w-0 space-y-6 lg:col-span-8">
-          {/* كارت الاستكمال — السطح الزجاجي الوحيد هنا */}
-          <section className="glass-dark glass-shine overflow-hidden rounded-[14px] p-5 text-[#e7e9ee] sm:p-6">
-            {card.state === "continue" ? (
-              <>
-                <div className="flex items-baseline justify-between">
-                  <span className="font-mono text-[9px] tracking-[0.18em] text-[#e7e9ee]/40">CONTINUE</span>
-                  <span className="font-mono text-[10px] text-[#e7e9ee]/45 tnum">{card.progressPct}%</span>
-                </div>
-
-                <p className="mt-3 text-[11px] text-[#e7e9ee]/45">{card.moduleTitle}</p>
-                <h2 className="mt-1 max-w-lg text-[20px] font-bold leading-snug sm:text-[24px]">{card.lessonTitle}</h2>
-
-                <div className="mt-4 h-px w-full bg-[#e7e9ee]/15">
-                  <div className="h-px bg-[#e7e9ee]/75" style={{ width: `${card.progressPct}%` }} />
-                </div>
-
-                <div className="mt-4 flex flex-wrap items-center gap-3">
+          {card.state === "continue" ? (
+            <ContinueSlab
+              moduleTitle={card.moduleTitle}
+              lessonTitle={card.lessonTitle}
+              courseTitle={card.courseTitle}
+              progressPct={card.progressPct}
+              positionLabel={clock(card.positionSeconds)}
+              dueLabel={dashboard.dueAssignment ? `DUE · ${dashboard.dueAssignment.title}` : "NO DUE WORK"}
+              href={`/learn/${card.courseSlug}/${card.lessonId}`}
+            />
+          ) : (
+            <section className="glass-dark glass-shine overflow-hidden rounded-[14px] p-5 text-[#e7e9ee] sm:p-6">
+              {card.state === "expired" ? (
+                <>
+                  <span className="font-mono text-[9px] tracking-[0.18em] text-[#e7e9ee]/40">SUBSCRIPTION</span>
+                  <h2 className="mt-3 text-[20px] font-bold leading-snug sm:text-[24px]">اشتراكك خلص</h2>
+                  <p className="mt-1 max-w-md text-[12px] leading-relaxed text-[#e7e9ee]/55">
+                    الدروس في «{card.courseTitle}» مقفولة لحد ما تجدد. كل تقدمك محفوظ وبيبدأ من نفس اللحظة.
+                  </p>
                   <Link
-                    href={`/learn/${card.courseSlug}/${card.lessonId}`}
-                    className="bg-brand px-4 py-2 text-[12px] font-bold text-[#111726] transition hover:bg-brand-dark"
+                    href={card.courseSlug ? `/checkout/${card.courseSlug}` : "/#courses"}
+                    className="mt-4 inline-block bg-brand px-4 py-2 text-[12px] font-bold text-[#111726] transition hover:bg-brand-dark"
                   >
-                    كمّل من <span className="font-mono tnum">{clock(card.positionSeconds)}</span>
+                    جدّد الاشتراك
                   </Link>
-                  <span className="text-[11px] text-[#e7e9ee]/45">{card.courseTitle}</span>
-                </div>
+                </>
+              ) : (
+                <>
+                  <span className="font-mono text-[9px] tracking-[0.18em] text-[#e7e9ee]/40">START</span>
+                  <h2 className="mt-3 text-[20px] font-bold leading-snug sm:text-[24px]">ابدأ أول دورة ليك</h2>
+                  <p className="mt-1 max-w-md text-[12px] leading-relaxed text-[#e7e9ee]/55">
+                    اشترك في دورة، والوصول بيتفتح بعد موافقة المدرس على الدفع.
+                  </p>
+                  <Link
+                    href="/#courses"
+                    className="mt-4 inline-block bg-brand px-4 py-2 text-[12px] font-bold text-[#111726] transition hover:bg-brand-dark"
+                  >
+                    شوف الدورات
+                  </Link>
+                </>
+              )}
+            </section>
+          )}
 
-                <p className="mt-3 font-mono text-[10px] tracking-[0.08em] text-[#e7e9ee]/35">
-                  {dashboard.dueAssignment ? `DUE · ${dashboard.dueAssignment.title}` : "NO DUE WORK"}
-                </p>
-              </>
-            ) : card.state === "expired" ? (
-              <>
-                <span className="font-mono text-[9px] tracking-[0.18em] text-[#e7e9ee]/40">SUBSCRIPTION</span>
-                <h2 className="mt-3 text-[20px] font-bold leading-snug sm:text-[24px]">اشتراكك خلص</h2>
-                <p className="mt-1 max-w-md text-[12px] leading-relaxed text-[#e7e9ee]/55">
-                  الدروس في «{card.courseTitle}» مقفولة لحد ما تجدد. كل تقدمك محفوظ وبيبدأ من نفس اللحظة.
-                </p>
-                <Link
-                  href={card.courseSlug ? `/checkout/${card.courseSlug}` : "/#courses"}
-                  className="mt-4 inline-block bg-brand px-4 py-2 text-[12px] font-bold text-[#111726] transition hover:bg-brand-dark"
-                >
-                  جدّد الاشتراك
-                </Link>
-              </>
-            ) : (
-              <>
-                <span className="font-mono text-[9px] tracking-[0.18em] text-[#e7e9ee]/40">START</span>
-                <h2 className="mt-3 text-[20px] font-bold leading-snug sm:text-[24px]">ابدأ أول دورة ليك</h2>
-                <p className="mt-1 max-w-md text-[12px] leading-relaxed text-[#e7e9ee]/55">
-                  اشترك في دورة، والوصول بيتفتح بعد موافقة المدرس على الدفع.
-                </p>
-                <Link
-                  href="/#courses"
-                  className="mt-4 inline-block bg-brand px-4 py-2 text-[12px] font-bold text-[#111726] transition hover:bg-brand-dark"
-                >
-                  شوف الدورات
-                </Link>
-              </>
-            )}
-          </section>
-
-          {/* خطة الأسبوع — سبع خانات بخطوط فاصلة */}
-          <section id="week" className="border border-line bg-white">
-            <div className="flex items-baseline justify-between border-b border-line px-4 py-3">
-              <h2 className="text-[13px] font-bold text-ink">خطة الأسبوع</h2>
-              <div className="flex items-center gap-3 font-mono text-[9px] tracking-[0.12em] text-muted">
-                <span className="flex items-center gap-1">
-                  <span className="size-1.5 bg-brand" /> جاي
-                </span>
-                <span className="flex items-center gap-1">
-                  <span className="size-1.5 bg-accent" /> متأخر
-                </span>
-              </div>
-            </div>
-
-            <div className="overflow-x-auto">
-              <div className="grid min-w-[540px] grid-cols-7 divide-x divide-line">
-                {days.map((day) => {
-                  const items = dashboard.week.filter((item) => dayKey(new Date(item.at)) === day.key);
-                  const today = day.key === dayKey(now);
-                  return (
-                    <div key={day.key} className={today ? "bg-brand-soft/40" : ""}>
-                      <p className="px-2 pt-2 font-mono text-[9px] tracking-[0.1em] text-muted">{day.label}</p>
-                      <p className={`px-2 font-mono text-[15px] font-medium leading-tight tnum ${today ? "text-brand" : "text-ink/75"}`}>
-                        {String(day.dayNumber).padStart(2, "0")}
-                      </p>
-                      <div className="min-h-[72px] space-y-1 px-1.5 pb-2 pt-1.5">
-                        {items.length === 0 ? (
-                          <span className="block text-center font-mono text-[10px] text-ink/15">—</span>
-                        ) : (
-                          items.map((item) => (
-                            <p
-                              key={item.id}
-                              className={
-                                item.state === "late"
-                                  ? "border-s-2 border-accent bg-accent/[0.07] px-1 py-0.5 text-[10px] leading-tight text-ink/75"
-                                  : "border-s-2 border-brand bg-brand-soft px-1 py-0.5 text-[10px] leading-tight text-ink/75"
-                              }
-                            >
-                              {item.title}
-                            </p>
-                          ))
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
+          <WeekFlip days={days} initialIndex={2} />
 
           {/* الشارات + النتائج — عمودين مش متساويين */}
           <div className="grid gap-6 sm:grid-cols-12">
@@ -241,25 +188,9 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
           </div>
         </div>
 
-        {/* العمود الضيق — أرقام بس، منزاح لتحت شوية */}
+        {/* العمود الضيق — أعمدة الأرقام المجسّمة */}
         <aside className="min-w-0 space-y-6 lg:col-span-4 lg:mt-10">
-          <section>
-            <p className="label-mono border-b border-line pb-2">NUMBERS</p>
-            <div>
-              {dashboard.stats.map((stat) => (
-                <div key={stat.key} className="flex items-baseline justify-between gap-3 border-b border-line py-3">
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-semibold text-ink/70">{stat.label}</p>
-                    <p className="mt-0.5 text-[10px] leading-relaxed text-muted">{stat.scale}</p>
-                  </div>
-                  <p className="shrink-0 font-mono text-[26px] font-medium leading-none text-ink tnum">
-                    {stat.value}
-                    <span className="ms-0.5 text-[10px] font-normal text-muted">{stat.key === "watch" ? "س" : "%"}</span>
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
+          <StatColumns stats={dashboard.stats} />
 
           <section id="upcoming" className="border border-line bg-white">
             <div className="flex items-baseline justify-between border-b border-line px-4 py-3">
