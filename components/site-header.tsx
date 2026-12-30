@@ -5,7 +5,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
         <Link href="/" className="flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-xl bg-brand text-lg font-bold text-white">
+          <span className="grid size-10 place-items-center rounded-xl bg-brand text-lg font-bold text-[#111726]">
             ن
           </span>
           <span className="leading-tight">
@@ -27,7 +27,7 @@ export function SiteHeader() {
           </Link>
           <Link
             href="/signup"
-            className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-dark"
+            className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-[#111726] transition hover:bg-brand-dark"
           >
             اعمل حساب
           </Link>

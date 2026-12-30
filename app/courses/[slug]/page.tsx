@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
 import { getCourseBySlug } from "@/lib/queries";
+import { createClient } from "@/lib/supabase/server";
 import { paymentMethods, teacher } from "@/lib/data";
 
 // صفحة الدورة بتقرأ من الداتابيز وقت الطلب.
@@ -17,6 +18,24 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
   const { slug } = await params;
   const course = await getCourseBySlug(slug);
   if (!course) notFound();
+
+  // هل الطالب عنده وصول كامل للدورة؟ (لو أيوه كل الدروس بتفتح في المشغل)
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  let hasAccess = false;
+  if (auth.user) {
+    const { data: enrollment } = await supabase
+      .from("enrollments")
+      .select("status, expires_at")
+      .eq("student_id", auth.user.id)
+      .eq("course_id", course.id)
+      .maybeSingle();
+    hasAccess = Boolean(
+      enrollment &&
+        enrollment.status === "active" &&
+        (!enrollment.expires_at || new Date(enrollment.expires_at) > new Date()),
+    );
+  }
 
   const totalLessons = course.modules.reduce((sum, module) => sum + module.lessons.length, 0);
 
@@ -49,7 +68,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
 
                 <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink/70">
                   <span className="flex items-center gap-2">
-                    <span className="grid size-8 place-items-center rounded-full bg-brand text-xs font-bold text-white">
+                    <span className="grid size-8 place-items-center rounded-full bg-brand text-xs font-bold text-[#111726]">
                       ن
                     </span>
                     {teacher.name}
@@ -71,12 +90,21 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
                   <span className="pb-1 text-xs text-muted">دفعة واحدة</span>
                 </div>
 
-                <Link
-                  href={`/checkout/${course.slug}`}
-                  className="mt-5 block w-full rounded-xl bg-brand px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-brand-dark"
-                >
-                  اشترك في الدورة
-                </Link>
+                {hasAccess ? (
+                  <Link
+                    href={`/learn/${course.slug}/${course.modules[0]?.lessons[0]?.id ?? ""}`}
+                    className="mt-5 block w-full rounded-xl bg-brand px-5 py-3 text-center text-sm font-semibold text-[#111726] transition hover:bg-brand-dark"
+                  >
+                    ادخل الدروس
+                  </Link>
+                ) : (
+                  <Link
+                    href={`/checkout/${course.slug}`}
+                    className="mt-5 block w-full rounded-xl bg-brand px-5 py-3 text-center text-sm font-semibold text-[#111726] transition hover:bg-brand-dark"
+                  >
+                    اشترك في الدورة
+                  </Link>
+                )}
                 <p className="mt-3 text-xs leading-relaxed text-muted">
                   الدفع يدوي: بتحوّل على إنستاباي أو فودافون كاش أو تحويل بنكي، وترفع صورة التحويل.
                   الوصول بيتفتح بعد موافقة المدرس.
@@ -117,12 +145,24 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
                       <span className="text-xs text-muted">{module.lessons.length} دروس</span>
                     </summary>
                     <ul className="mt-3 divide-y divide-line border-t border-line">
-                      {module.lessons.map((lesson) => (
+                      {module.lessons.map((lesson) => {
+                        const canOpen = hasAccess || lesson.isFreePreview;
+                        return (
                         <li key={lesson.id} className="flex items-center justify-between gap-3 py-3">
-                          <span className="flex items-center gap-2 text-sm text-ink/80">
-                            <span className="text-muted">{lesson.kind === "live" ? "●" : "▶"}</span>
-                            {lesson.title}
-                          </span>
+                          {canOpen ? (
+                            <Link
+                              href={`/learn/${course.slug}/${lesson.id}`}
+                              className="flex items-center gap-2 text-sm text-ink/80 transition hover:text-brand"
+                            >
+                              <span className="text-brand">{lesson.kind === "live" ? "●" : "▶"}</span>
+                              {lesson.title}
+                            </Link>
+                          ) : (
+                            <span className="flex items-center gap-2 text-sm text-ink/70">
+                              <span className="text-muted">🔒</span>
+                              {lesson.title}
+                            </span>
+                          )}
                           <span className="flex items-center gap-2 text-xs">
                             {lesson.isFreePreview && (
                               <span className="rounded-full bg-brand-soft px-2 py-0.5 font-semibold text-brand-dark">
@@ -134,7 +174,8 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
                             ) : null}
                           </span>
                         </li>
-                      ))}
+                        );
+                      })}
                     </ul>
                   </details>
                 ))}

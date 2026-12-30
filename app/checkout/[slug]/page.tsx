@@ -132,7 +132,7 @@ export default async function CheckoutPage({ params }: PageProps<"/checkout/[slu
               </p>
               <Link
                 href="/account"
-                className="mt-4 inline-block rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
+                className="mt-4 inline-block rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-[#111726] hover:bg-brand-dark"
               >
                 روح لحسابي
               </Link>

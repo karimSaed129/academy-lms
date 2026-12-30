@@ -38,7 +38,7 @@ export function AuthForm({ mode, next }: Props) {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-dark disabled:opacity-60"
+        className="w-full rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-[#111726] transition hover:bg-brand-dark disabled:opacity-60"
       >
         {pending ? "لحظة…" : mode === "login" ? "تسجيل الدخول" : "إنشاء الحساب"}
       </button>

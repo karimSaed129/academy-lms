@@ -65,7 +65,7 @@ export function CheckoutForm({
           name="receipt"
           type="file"
           accept="image/png,image/jpeg,image/webp,application/pdf"
-          className="w-full rounded-xl border border-line bg-paper px-3 py-2 text-xs file:me-3 file:rounded-lg file:border-0 file:bg-brand file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+          className="w-full rounded-xl border border-line bg-paper px-3 py-2 text-xs file:me-3 file:rounded-lg file:border-0 file:bg-brand file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#111726]"
         />
       </label>
 
@@ -87,7 +87,7 @@ export function CheckoutForm({
       <button
         type="submit"
         disabled={pending}
-        className="mt-5 w-full rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-dark disabled:opacity-60"
+        className="mt-5 w-full rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-[#111726] transition hover:bg-brand-dark disabled:opacity-60"
       >
         {pending ? "بنرفع الطلب…" : "إرسال الطلب للمراجعة"}
       </button>

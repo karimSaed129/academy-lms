@@ -48,7 +48,7 @@ export default async function HomePage() {
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <Link
                   href="#courses"
-                  className="rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-dark"
+                  className="rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-[#111726] transition hover:bg-brand-dark"
                 >
                   شوف الدورات
                 </Link>
@@ -139,7 +139,7 @@ export default async function HomePage() {
             <div className="mt-8 grid gap-5 md:grid-cols-3">
               {steps.map((step, index) => (
                 <div key={step.title} className="rounded-2xl border border-line bg-paper p-6">
-                  <span className="grid size-9 place-items-center rounded-full bg-brand text-sm font-bold text-white">
+                  <span className="grid size-9 place-items-center rounded-full bg-brand text-sm font-bold text-[#111726]">
                     {index + 1}
                   </span>
                   <h3 className="mt-4 text-lg font-bold text-ink">{step.title}</h3>
@@ -154,7 +154,7 @@ export default async function HomePage() {
         <section id="teacher" className="mx-auto max-w-6xl px-5 py-16">
           <div className="grid gap-8 rounded-2xl border border-line bg-white p-6 md:grid-cols-[0.9fr_1.1fr] md:p-10">
             <div>
-              <div className="grid size-16 place-items-center rounded-2xl bg-brand text-2xl font-extrabold text-white">
+              <div className="grid size-16 place-items-center rounded-2xl bg-brand text-2xl font-extrabold text-[#111726]">
                 ن
               </div>
               {teacher.name ? (

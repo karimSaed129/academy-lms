@@ -9,7 +9,7 @@ export type Stat = {
 };
 
 export type ContinueCard =
-  | { state: "continue"; courseSlug: string; courseTitle: string; lessonTitle: string; moduleTitle: string; positionSeconds: number; progressPct: number }
+  | { state: "continue"; courseSlug: string; courseTitle: string; lessonId: string; lessonTitle: string; moduleTitle: string; positionSeconds: number; progressPct: number }
   | { state: "expired"; courseSlug: string; courseTitle: string }
   | { state: "empty" };
 
@@ -164,6 +164,7 @@ export async function getDashboard(userId: string, fallbackName: string): Promis
       state: "continue",
       courseSlug: meta?.slug ?? "",
       courseTitle: meta?.title ?? "الدورة",
+      lessonId: nextLesson.id,
       lessonTitle: nextLesson.title,
       moduleTitle: nextLesson.module_title,
       positionSeconds: progressByLesson.get(nextLesson.id)?.position_seconds ?? 0,

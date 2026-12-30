@@ -18,7 +18,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
     <main className="flex flex-1 items-center justify-center px-5 py-16">
       <div className="w-full max-w-md rounded-2xl border border-line bg-white p-8 shadow-sm">
         <Link href="/" className="mb-6 flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-xl bg-brand text-lg font-bold text-white">ن</span>
+          <span className="grid size-10 place-items-center rounded-xl bg-brand text-lg font-bold text-[#111726]">ن</span>
           <span className="text-base font-bold text-ink">نيوتن</span>
         </Link>
         <h1 className="text-2xl font-extrabold text-ink">تسجيل الدخول</h1>

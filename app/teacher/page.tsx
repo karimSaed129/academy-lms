@@ -148,7 +148,7 @@ export default async function TeacherPage() {
                         type="submit"
                         name="decision"
                         value="approve"
-                        className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-dark"
+                        className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-[#111726] transition hover:bg-brand-dark"
                       >
                         موافقة وفتح الوصول
                       </button>
@@ -156,7 +156,7 @@ export default async function TeacherPage() {
                         type="submit"
                         name="decision"
                         value="reject"
-                        className="rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink transition hover:border-red-300 hover:text-red-700"
+                        className="rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink transition hover:border-red-300 hover:text-red-300"
                       >
                         رفض
                       </button>
