@@ -706,6 +706,8 @@ grant insert, update, delete on public.courses, public.modules, public.lessons,
 grant update on public.orders, public.payments, public.enrollments,
                 public.assignment_submissions
   to authenticated;
+-- المدرس بيفتح الوصول: بيكتب enrollment بعد موافقته على الدفع
+grant insert, delete on public.enrollments to authenticated;
 
 -- ============================ التخزين: إثباتات التحويل ======================
 -- bucket خاص (مش عام): الطالب بيشوف صورته بس، والمدرس بيشوف صور طلباته.
@@ -737,3 +739,15 @@ drop policy if exists teacher_profiles_public_read on public.teacher_profiles;
 drop policy if exists teacher_profiles_authenticated_read on public.teacher_profiles;
 create policy teacher_profiles_authenticated_read on public.teacher_profiles
   for select to authenticated using (true);
+
+-- المدرس بيقرأ بيانات الطلاب اللي عندهم طلبات على دوراته بس
+drop policy if exists profiles_teacher_read on public.profiles;
+create policy profiles_teacher_read on public.profiles
+  for select to authenticated
+  using (
+    exists (
+      select 1 from public.orders o
+      join public.courses c on c.id = o.course_id
+      where o.student_id = profiles.id and c.teacher_id = auth.uid()
+    )
+  );

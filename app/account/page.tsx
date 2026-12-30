@@ -46,6 +46,15 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
             <h1 className="text-2xl font-extrabold text-ink">أهلاً {name}</h1>
             <p className="mt-1 text-sm text-ink/70">{auth.user.email}</p>
           </div>
+          <div className="flex items-center gap-2">
+          {profile?.role === "teacher" || profile?.role === "admin" ? (
+            <Link
+              href="/teacher"
+              className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-dark"
+            >
+              لوحة المدرس
+            </Link>
+          ) : null}
           <form action={signOut}>
             <button
               type="submit"
@@ -54,6 +63,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
               تسجيل الخروج
             </button>
           </form>
+          </div>
         </div>
 
         <section className="mt-8 rounded-2xl border border-line bg-white p-6">
