@@ -22,14 +22,14 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <span className="hidden rounded-full border border-line px-3 py-1 text-xs text-muted sm:inline">
-            نسخة تجريبية
-          </span>
+          <Link href="/account" className="hidden text-sm font-medium text-ink/80 hover:text-brand sm:inline">
+            حسابي
+          </Link>
           <Link
-            href="/#courses"
+            href="/signup"
             className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-dark"
           >
-            ابدأ الآن
+            اعمل حساب
           </Link>
         </div>
       </div>

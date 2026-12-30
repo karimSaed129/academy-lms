@@ -648,3 +648,61 @@ create policy certificates_teacher_read on public.certificates
 -- ============================================================================
 -- نهاية المخطط
 -- ============================================================================
+
+-- ============================ إنشاء الملف الشخصي تلقائيًا ===================
+-- كل مستخدم جديد في auth.users بيتعمل له صف في profiles بالدور 'student'،
+-- والاسم بياخده من بيانات التسجيل (full_name).
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, full_name, phone, role)
+  values (
+    new.id,
+    coalesce(nullif(new.raw_user_meta_data ->> 'full_name', ''), split_part(new.email, '@', 1)),
+    nullif(new.raw_user_meta_data ->> 'phone', ''),
+    'student'
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- ============================ الصلاحيات (GRANTs) ============================
+-- RLS بتحدد الصفوف، والـGRANTs بتسمح للدور إنه يحاول أصلاً.
+grant usage on schema public to anon, authenticated;
+
+-- قراءة عامة للمحتوى (RLS بتخفي غير المنشور)
+grant select on public.courses, public.modules, public.lessons,
+                public.teacher_profiles, public.subscription_plans
+  to anon, authenticated;
+
+-- جداول المستخدم
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert on public.orders, public.payments to authenticated;
+grant select on public.enrollments, public.subscriptions, public.live_sessions,
+                public.lesson_progress, public.quizzes, public.quiz_questions,
+                public.quiz_options, public.quiz_attempts, public.quiz_answers,
+                public.assignments, public.assignment_submissions, public.certificates
+  to authenticated;
+grant insert, update on public.lesson_progress, public.quiz_attempts,
+                         public.quiz_answers, public.assignment_submissions
+  to authenticated;
+
+-- المدرس بيدير محتواه ويراجع الطلبات (RLS بتقصر على دوراته)
+grant insert, update, delete on public.courses, public.modules, public.lessons,
+                                public.live_sessions, public.subscription_plans,
+                                public.quizzes, public.quiz_questions, public.quiz_options,
+                                public.assignments, public.certificates
+  to authenticated;
+grant update on public.orders, public.payments, public.enrollments,
+                public.assignment_submissions
+  to authenticated;
