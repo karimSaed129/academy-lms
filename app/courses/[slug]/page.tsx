@@ -10,7 +10,7 @@ export const instant = false;
 export async function generateMetadata({ params }: PageProps<"/courses/[slug]">) {
   const { slug } = await params;
   const course = await getCourseBySlug(slug);
-  return { title: course ? `${course.title} — FADx` : "الدورة غير موجودة" };
+  return { title: course ? `${course.title} — نيوتن` : "الدورة غير موجودة" };
 }
 
 export default async function CoursePage({ params }: PageProps<"/courses/[slug]">) {
@@ -50,7 +50,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
                 <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink/70">
                   <span className="flex items-center gap-2">
                     <span className="grid size-8 place-items-center rounded-full bg-brand text-xs font-bold text-white">
-                      F
+                      ن
                     </span>
                     {teacher.name}
                   </span>
@@ -160,7 +160,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
 
       <footer className="border-t border-line bg-paper">
         <div className="mx-auto max-w-6xl px-5 py-6 text-xs text-muted">
-          © ٢٠٢٦ FADx — كل الحقوق محفوظة
+          © ٢٠٢٦ نيوتن — كل الحقوق محفوظة
         </div>
       </footer>
     </>

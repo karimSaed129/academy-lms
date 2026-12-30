@@ -6,10 +6,10 @@ export function SiteHeader() {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
         <Link href="/" className="flex items-center gap-3">
           <span className="grid size-10 place-items-center rounded-xl bg-brand text-lg font-bold text-white">
-            F
+            ن
           </span>
           <span className="leading-tight">
-            <span className="block text-base font-bold text-ink">FADx</span>
+            <span className="block text-base font-bold text-ink">نيوتن</span>
             <span className="block text-xs text-muted">الفيزياء — ثانوية عامة</span>
           </span>
         </Link>

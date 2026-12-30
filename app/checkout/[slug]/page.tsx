@@ -5,7 +5,7 @@ import { CheckoutForm } from "@/components/checkout-form";
 import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
-export const metadata = { title: "إتمام الاشتراك — FADx" };
+export const metadata = { title: "إتمام الاشتراك — نيوتن" };
 
 export default async function CheckoutPage({ params }: PageProps<"/checkout/[slug]">) {
   const { slug } = await params;

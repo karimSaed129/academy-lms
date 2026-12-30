@@ -7,7 +7,7 @@ import { signOut } from "@/app/actions/auth";
 // الصفحات دي بتقرأ الكوكيز (جلسة المستخدم) فمحتاجة تتنفذ وقت الطلب مش وقت الـbuild.
 export const instant = false;
 
-export const metadata = { title: "حسابي — FADx" };
+export const metadata = { title: "حسابي — نيوتن" };
 
 export default async function AccountPage({ searchParams }: PageProps<"/account">) {
   const { sent } = await searchParams;

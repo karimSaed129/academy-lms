@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { reviewOrder } from "@/app/actions/teacher";
 
 export const instant = false;
-export const metadata = { title: "لوحة المدرس — FADx" };
+export const metadata = { title: "لوحة المدرس — نيوتن" };
 
 const methodLabels: Record<string, string> = {
   instapay: "إنستاباي",

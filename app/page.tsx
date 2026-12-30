@@ -155,7 +155,7 @@ export default async function HomePage() {
           <div className="grid gap-8 rounded-2xl border border-line bg-white p-6 md:grid-cols-[0.9fr_1.1fr] md:p-10">
             <div>
               <div className="grid size-16 place-items-center rounded-2xl bg-brand text-2xl font-extrabold text-white">
-                F
+                ن
               </div>
               {teacher.name ? (
                 <h2 className="mt-4 text-2xl font-extrabold text-ink">{teacher.name}</h2>
@@ -204,7 +204,7 @@ export default async function HomePage() {
 
       <footer className="border-t border-line bg-paper">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-xs text-muted">
-          <span>© ٢٠٢٦ FADx — كل الحقوق محفوظة</span>
+          <span>© ٢٠٢٦ نيوتن — كل الحقوق محفوظة</span>
           <span>صفحة تجريبية (المرحلة صفر): البيانات وهمية والوظائف لسه مش موصولة.</span>
         </div>
       </footer>
