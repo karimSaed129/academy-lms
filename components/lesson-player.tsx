@@ -435,7 +435,7 @@ export function LessonPlayer(data: LessonPlayerData) {
 
           {/* الفصول — عمود ضيق على الشمال */}
           <aside className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:sticky lg:top-[4.5rem]">
-            <div className="hidden lg:block border border-line bg-[#e7e9ee]/90">
+            <div className="hidden lg:block border border-line bg-white/90">
               <div className="flex items-baseline justify-between border-b border-line px-3 py-2.5">
                 <h2 className="text-[12px] font-bold text-ink">فصول الحصة</h2>
                 <span className="font-mono text-[10px] text-muted tnum">
@@ -447,7 +447,7 @@ export function LessonPlayer(data: LessonPlayerData) {
               </div>
             </div>
 
-            <details className="border border-line bg-[#e7e9ee]/90 lg:hidden">
+            <details className="border border-line bg-white/90 lg:hidden">
               <summary className="flex cursor-pointer list-none items-baseline justify-between px-3 py-2.5">
                 <span className="text-[12px] font-bold text-ink">فصول الحصة</span>
                 <span className="font-mono text-[10px] text-muted tnum">
