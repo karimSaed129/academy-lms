@@ -36,10 +36,10 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   const dashboard = await getDashboard(auth.user.id, auth.user.email?.split("@")[0] ?? "طالب");
   const now = new Date();
 
-  // خطة الأسبوع: 7 أيام تبدأ من النهارده
+  // خطة الأسبوع: يومين فاتوا + النهارده + 4 جايين، عشان المتأخر يبان بلونه
   const days = Array.from({ length: 7 }, (_, index) => {
     const date = new Date(now);
-    date.setDate(now.getDate() + index);
+    date.setDate(now.getDate() + index - 2);
     return { date, key: dayKey(date), label: AR_DAYS[date.getDay()], dayNumber: date.getDate() };
   });
 
@@ -168,7 +168,14 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
           {days.map((day) => {
             const items = dashboard.week.filter((item) => dayKey(new Date(item.at)) === day.key);
             return (
-              <div key={day.key} className="min-w-[92px] flex-1 rounded-xl border border-line bg-paper p-2">
+              <div
+                key={day.key}
+                className={
+                  day.key === dayKey(now)
+                    ? "min-w-[92px] flex-1 rounded-xl border border-brand/40 bg-white p-2"
+                    : "min-w-[92px] flex-1 rounded-xl border border-line bg-paper p-2"
+                }
+              >
                 <p className="text-[11px] font-semibold text-ink/70">{day.label}</p>
                 <p className="text-[10px] text-muted">{day.dayNumber}</p>
                 <div className="mt-2 space-y-1">
