@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { CourseCard } from "@/components/course-card";
 import { SiteHeader } from "@/components/site-header";
-import { courses, paymentMethods, teacher } from "@/lib/data";
+import { getPublishedCourses } from "@/lib/queries";
+import { paymentMethods, teacher } from "@/lib/data";
+
+// الصفحة بتقرأ الدورات من الداتابيز وقت الطلب.
+export const instant = false;
 
 const steps = [
   {
@@ -18,7 +22,9 @@ const steps = [
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const courses = await getPublishedCourses();
+
   return (
     <>
       <SiteHeader />
@@ -113,11 +119,17 @@ export default function HomePage() {
             <span className="text-xs text-muted">الأسعار بالجنيه المصري</span>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-2">
-            {courses.map((course) => (
-              <CourseCard key={course.slug} course={course} />
-            ))}
-          </div>
+          {courses.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-center">
+              <p className="text-sm text-ink/70">مفيش دورات منشورة لسه. أول دورة تتنشر هتظهر هنا.</p>
+            </div>
+          ) : (
+            <div className="grid gap-5 md:grid-cols-2">
+              {courses.map((course) => (
+                <CourseCard key={course.id} course={course} />
+              ))}
+            </div>
+          )}
         </section>
 
         {/* How it works */}

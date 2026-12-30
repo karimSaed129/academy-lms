@@ -1,23 +1,21 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
-import { courses, getCourse, paymentMethods, teacher } from "@/lib/data";
+import { getCourseBySlug } from "@/lib/queries";
+import { paymentMethods, teacher } from "@/lib/data";
 
-export function generateStaticParams() {
-  return courses.map((course) => ({ slug: course.slug }));
-}
+// صفحة الدورة بتقرأ من الداتابيز وقت الطلب.
+export const instant = false;
 
 export async function generateMetadata({ params }: PageProps<"/courses/[slug]">) {
   const { slug } = await params;
-  const course = getCourse(slug);
-  return {
-    title: course ? `${course.title} — FADx` : "الدورة غير موجودة",
-  };
+  const course = await getCourseBySlug(slug);
+  return { title: course ? `${course.title} — FADx` : "الدورة غير موجودة" };
 }
 
 export default async function CoursePage({ params }: PageProps<"/courses/[slug]">) {
   const { slug } = await params;
-  const course = getCourse(slug);
+  const course = await getCourseBySlug(slug);
   if (!course) notFound();
 
   const totalLessons = course.modules.reduce((sum, module) => sum + module.lessons.length, 0);
@@ -40,13 +38,13 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
             <div className="mt-6 grid gap-8 md:grid-cols-[1.15fr_0.85fr]">
               <div>
                 <span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-dark">
-                  {course.level}
+                  {course.level ?? "دورة"}
                 </span>
                 <h1 className="mt-4 text-3xl font-extrabold leading-snug text-ink md:text-4xl">
                   {course.title}
                 </h1>
                 <p className="mt-3 max-w-2xl text-base leading-relaxed text-ink/70">
-                  {course.description}
+                  {course.description ?? course.summary}
                 </p>
 
                 <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink/70">
@@ -54,28 +52,24 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
                     <span className="grid size-8 place-items-center rounded-full bg-brand text-xs font-bold text-white">
                       F
                     </span>
-                    {teacher.name || "FADx"}
+                    {teacher.name}
                   </span>
-                  <span className="tnum">{course.lessonsCount} درس</span>
-                  <span className="tnum">{course.hours}</span>
-                  <span className="tnum">⭐ {course.rating}</span>
-                  <span className="tnum">{course.studentsCount.toLocaleString("ar-EG")} طالب</span>
+                  <span>{course.lessonsCount} درس</span>
+                  {course.durationMinutes > 0 && <span>{course.durationMinutes} دقيقة</span>}
                 </div>
               </div>
 
               {/* صندوق الشراء */}
               <aside className="h-fit rounded-2xl border border-line bg-paper p-6 md:sticky md:top-24">
                 <div className="flex items-end gap-2">
-                  <span className="tnum text-3xl font-extrabold text-ink">
-                    {course.priceEgp.toLocaleString("ar-EG")}
+                  <span className="text-3xl font-extrabold text-ink">
+                    {course.price.toLocaleString("ar-EG")}
                   </span>
-                  <span className="pb-1 text-sm font-semibold text-ink">ج.م</span>
+                  <span className="pb-1 text-sm font-semibold text-ink">
+                    {course.currency === "EGP" ? "ج.م" : course.currency}
+                  </span>
                   <span className="pb-1 text-xs text-muted">دفعة واحدة</span>
                 </div>
-                <p className="mt-1 text-sm text-ink/70">
-                  أو <span className="tnum font-semibold">{course.monthlyEgp.toLocaleString("ar-EG")} ج.م</span>{" "}
-                  شهريًا مع إلغاء في أي وقت
-                </p>
 
                 <button
                   type="button"
@@ -100,60 +94,55 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
         </div>
 
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 md:grid-cols-[1.15fr_0.85fr]">
-          {/* المحتوى */}
           <section>
             <h2 className="text-xl font-extrabold text-ink">محتوى الدورة</h2>
             <p className="mt-1 text-sm text-muted">
               {course.modules.length} وحدات · {totalLessons} درس
             </p>
 
-            <div className="mt-5 space-y-3">
-              {course.modules.map((module, index) => (
-                <details
-                  key={module.id}
-                  open={index === 0}
-                  className="group rounded-2xl border border-line bg-white p-4"
-                >
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
-                    <span className="font-bold text-ink">{module.title}</span>
-                    <span className="text-xs text-muted">{module.lessons.length} دروس</span>
-                  </summary>
-                  <ul className="mt-3 divide-y divide-line border-t border-line">
-                    {module.lessons.map((lesson) => (
-                      <li key={lesson.id} className="flex items-center justify-between gap-3 py-3">
-                        <span className="flex items-center gap-2 text-sm text-ink/80">
-                          <span className="text-muted">▶</span>
-                          {lesson.title}
-                        </span>
-                        <span className="flex items-center gap-2 text-xs">
-                          {lesson.isFreePreview && (
-                            <span className="rounded-full bg-brand-soft px-2 py-0.5 font-semibold text-brand-dark">
-                              مفتوح
-                            </span>
-                          )}
-                          <span className="tnum text-muted">{lesson.duration}</span>
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              ))}
-            </div>
+            {course.modules.length === 0 ? (
+              <p className="mt-5 rounded-xl border border-dashed border-line bg-white px-4 py-8 text-center text-sm text-ink/70">
+                المحتوى بيتجهز — الدروس هتظهر هنا أول ما تتنشر.
+              </p>
+            ) : (
+              <div className="mt-5 space-y-3">
+                {course.modules.map((module, index) => (
+                  <details
+                    key={module.id}
+                    open={index === 0}
+                    className="rounded-2xl border border-line bg-white p-4"
+                  >
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+                      <span className="font-bold text-ink">{module.title}</span>
+                      <span className="text-xs text-muted">{module.lessons.length} دروس</span>
+                    </summary>
+                    <ul className="mt-3 divide-y divide-line border-t border-line">
+                      {module.lessons.map((lesson) => (
+                        <li key={lesson.id} className="flex items-center justify-between gap-3 py-3">
+                          <span className="flex items-center gap-2 text-sm text-ink/80">
+                            <span className="text-muted">{lesson.kind === "live" ? "●" : "▶"}</span>
+                            {lesson.title}
+                          </span>
+                          <span className="flex items-center gap-2 text-xs">
+                            {lesson.isFreePreview && (
+                              <span className="rounded-full bg-brand-soft px-2 py-0.5 font-semibold text-brand-dark">
+                                مفتوح
+                              </span>
+                            )}
+                            {lesson.durationMinutes ? (
+                              <span className="text-muted">{lesson.durationMinutes} د</span>
+                            ) : null}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                ))}
+              </div>
+            )}
           </section>
 
           <div className="space-y-6">
-            <section className="rounded-2xl border border-line bg-white p-6">
-              <h2 className="text-lg font-extrabold text-ink">هتطلع بإيه؟</h2>
-              <ul className="mt-3 space-y-2 text-sm leading-relaxed text-ink/75">
-                {course.outcomes.map((item) => (
-                  <li key={item} className="flex gap-2">
-                    <span className="text-brand">✓</span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
             <section className="rounded-2xl border border-line bg-white p-6">
               <h2 className="text-lg font-extrabold text-ink">طرق الدفع</h2>
               <ul className="mt-3 space-y-2 text-sm text-ink/75">
@@ -165,10 +154,6 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
                 ))}
               </ul>
             </section>
-
-            <p className="text-xs leading-relaxed text-muted">
-              صفحة تجريبية (المرحلة صفر): الأزرار مش موصولة بقاعدة بيانات ولا نظام دفع لسه.
-            </p>
           </div>
         </div>
       </main>
