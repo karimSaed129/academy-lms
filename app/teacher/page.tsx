@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
 import { createClient } from "@/lib/supabase/server";
-import { reviewOrder } from "@/app/actions/teacher";
+import { answerQuestion, reviewOrder } from "@/app/actions/teacher";
 
 export const instant = false;
 export const metadata = { title: "لوحة المدرس — نيوتن" };
@@ -54,6 +54,24 @@ export default async function TeacherPage() {
 
   const studentName = (id: string) => students?.find((student) => student.id === id)?.full_name ?? "طالب";
   const studentPhone = (id: string) => students?.find((student) => student.id === id)?.phone ?? null;
+
+  const { data: enrollments } = await supabase
+    .from("enrollments")
+    .select("student_id, course_id, status, expires_at, created_at, courses(title)")
+    .in("course_id", courseIds.length > 0 ? courseIds : ["00000000-0000-0000-0000-000000000000"])
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  const { data: openQuestions } = await supabase
+    .from("lesson_questions")
+    .select("id, body, at_seconds, created_at, lessons(title)")
+    .is("answer_body", null)
+    .order("created_at", { ascending: false })
+    .limit(20);
+
+  const enrolledStudents = (enrollments ?? []).filter(
+    (row) => row.status === "active" && (!row.expires_at || new Date(row.expires_at) > new Date()),
+  );
 
   const pending = (orders ?? []).filter((order) => order.status === "pending_review");
   const reviewed = (orders ?? []).filter((order) => order.status !== "pending_review");
@@ -185,6 +203,71 @@ export default async function TeacherPage() {
                   </span>
                 </li>
               ))}
+            </ul>
+          )}
+        </section>
+
+        <section id="students" className="mt-10">
+          <h2 className="text-lg font-extrabold text-ink">طلابي</h2>
+          <p className="mt-1 text-sm text-ink/70">{enrolledStudents.length} اشتراك نشط على دوراتك</p>
+          {enrolledStudents.length === 0 ? (
+            <p className="mt-3 rounded-2xl border border-dashed border-line bg-white px-4 py-8 text-center text-sm text-ink/70">
+              لسه مفيش طلاب مفعّلين.
+            </p>
+          ) : (
+            <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-white px-5">
+              {enrolledStudents.map((row) => {
+                const course = Array.isArray(row.courses) ? row.courses[0] : row.courses;
+                return (
+                  <li key={`${row.student_id}-${row.course_id}`} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                    <span className="text-sm text-ink/80">{studentName(row.student_id)}</span>
+                    <span className="text-xs text-muted">{course?.title ?? "دورة"}</span>
+                    <span className="font-mono text-[10px] text-muted">
+                      {new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "short" }).format(new Date(row.created_at))}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+
+        <section id="questions" className="mt-10">
+          <h2 className="text-lg font-extrabold text-ink">أسئلة مستنية رد</h2>
+          <p className="mt-1 text-sm text-ink/70">{openQuestions?.length ?? 0} سؤال من طلابك</p>
+          {!openQuestions || openQuestions.length === 0 ? (
+            <p className="mt-3 rounded-2xl border border-dashed border-line bg-white px-4 py-8 text-center text-sm text-ink/70">
+              مفيش أسئلة مستنية.
+            </p>
+          ) : (
+            <ul className="mt-3 space-y-3">
+              {openQuestions.map((question) => {
+                const lesson = Array.isArray(question.lessons) ? question.lessons[0] : question.lessons;
+                return (
+                  <li key={question.id} className="rounded-2xl border border-line bg-white p-4">
+                    <p className="text-[11px] text-muted">
+                      {lesson?.title ?? "درس"}
+                      {question.at_seconds !== null ? ` · عند ${Math.floor(question.at_seconds / 60)}:${String(question.at_seconds % 60).padStart(2, "0")}` : ""}
+                    </p>
+                    <p className="mt-1 whitespace-pre-line text-sm text-ink/85">{question.body}</p>
+                    <form action={answerQuestion} className="mt-3 flex flex-wrap items-end gap-2">
+                      <input type="hidden" name="question_id" value={question.id} />
+                      <textarea
+                        name="answer"
+                        rows={2}
+                        placeholder="اكتب الرد…"
+                        className="min-w-0 flex-1 rounded-xl border border-line bg-paper px-3 py-2 text-sm text-ink outline-none focus:border-brand"
+                      />
+                      <button
+                        type="submit"
+                        className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-[#111726] transition hover:bg-brand-dark"
+                      >
+                        ابعت الرد
+                      </button>
+                    </form>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>

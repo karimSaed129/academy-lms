@@ -84,3 +84,22 @@ export async function reviewOrder(formData: FormData) {
   revalidatePath("/teacher");
   revalidatePath("/account");
 }
+
+
+// رد المدرس على سؤال طالب في درس من دروسه (RLS بتقصرها على دوراته)
+export async function answerQuestion(formData: FormData): Promise<void> {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return;
+
+  const questionId = String(formData.get("question_id") ?? "");
+  const body = String(formData.get("answer") ?? "").trim();
+  if (!questionId || !body) return;
+
+  await supabase
+    .from("lesson_questions")
+    .update({ answer_body: body, answered_by: auth.user.id, answered_at: new Date().toISOString() })
+    .eq("id", questionId);
+
+  revalidatePath("/teacher");
+}
