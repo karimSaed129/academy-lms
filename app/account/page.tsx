@@ -7,6 +7,7 @@ import { StatColumns } from "@/components/dashboard-3d/stat-columns";
 import { WeekFlip, type WeekDay } from "@/components/dashboard-3d/week-flip";
 import { createClient } from "@/lib/supabase/server";
 import { getDashboard } from "@/lib/dashboard";
+import { getViewer } from "@/lib/auth";
 import { signOut } from "@/app/actions/auth";
 
 export const instant = false;
@@ -37,6 +38,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) redirect("/login?next=/account");
 
+  const viewer = await getViewer();
   const dashboard = await getDashboard(auth.user.id, auth.user.email?.split("@")[0] ?? "طالب");
   const now = new Date();
 
@@ -62,6 +64,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
     <AppShell
       displayName={dashboard.displayName}
       subtitle={auth.user.email ?? undefined}
+      role={viewer?.role ?? "student"}
       signOut={
         <form action={signOut}>
           <button

@@ -1,20 +1,49 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-const navItems = [
-  { href: "/account", label: "الرئيسية", icon: "home" },
-  { href: "/#courses", label: "الدورات", icon: "book" },
-  { href: "/account#week", label: "الحصص المباشرة", icon: "live" },
-  { href: "/account#upcoming", label: "الواجبات والاختبارات", icon: "check" },
-  { href: "/account#results", label: "النتائج", icon: "chart" },
-] as const;
+type Role = "student" | "teacher" | "admin";
 
-const tabItems = [
-  { href: "/account", label: "الرئيسية", icon: "home" },
-  { href: "/#courses", label: "الدورات", icon: "book" },
-  { href: "/account#week", label: "الحصص", icon: "live" },
-  { href: "/account", label: "الحساب", icon: "user" },
-] as const;
+const NAV: Record<Role, { href: string; label: string; icon: string }[]> = {
+  student: [
+    { href: "/account", label: "الرئيسية", icon: "home" },
+    { href: "/#courses", label: "الدورات", icon: "book" },
+    { href: "/account#week", label: "الحصص المباشرة", icon: "live" },
+    { href: "/account#upcoming", label: "الواجبات والاختبارات", icon: "check" },
+    { href: "/account#results", label: "النتائج", icon: "chart" },
+  ],
+  teacher: [
+    { href: "/teacher", label: "طلبات الدفع", icon: "check" },
+    { href: "/teacher#students", label: "طلابي", icon: "user" },
+    { href: "/teacher#content", label: "المحتوى", icon: "book" },
+    { href: "/account", label: "حسابي", icon: "home" },
+  ],
+  admin: [
+    { href: "/admin", label: "لوحة الأدمن", icon: "chart" },
+    { href: "/admin#users", label: "المستخدمين", icon: "user" },
+    { href: "/admin#orders", label: "المدفوعات", icon: "check" },
+    { href: "/teacher", label: "مراجعة الطلبات", icon: "book" },
+  ],
+};
+
+const TABS: Record<Role, { href: string; label: string; icon: string }[]> = {
+  student: [
+    { href: "/account", label: "الرئيسية", icon: "home" },
+    { href: "/#courses", label: "الدورات", icon: "book" },
+    { href: "/account#week", label: "الحصص", icon: "live" },
+    { href: "/account", label: "الحساب", icon: "user" },
+  ],
+  teacher: [
+    { href: "/teacher", label: "الطلبات", icon: "check" },
+    { href: "/teacher#students", label: "طلابي", icon: "user" },
+    { href: "/account", label: "حسابي", icon: "home" },
+  ],
+  admin: [
+    { href: "/admin", label: "الأدمن", icon: "chart" },
+    { href: "/admin#users", label: "المستخدمين", icon: "user" },
+    { href: "/teacher", label: "الطلبات", icon: "check" },
+    { href: "/account", label: "حسابي", icon: "home" },
+  ],
+};
 
 function Icon({ name, className = "size-[18px]" }: { name: string; className?: string }) {
   const common = {
@@ -42,13 +71,17 @@ export function AppShell({
   subtitle,
   children,
   signOut,
+  role = "student",
 }: {
   displayName: string;
   subtitle?: string;
   children: ReactNode;
   signOut?: ReactNode;
+  role?: Role;
 }) {
   const initial = displayName.trim().charAt(0) || "ن";
+  const navItems = NAV[role];
+  const tabItems = TABS[role];
 
   return (
     <div className="min-h-screen lg:flex">
