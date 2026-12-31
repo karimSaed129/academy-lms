@@ -4,7 +4,7 @@ import { AppShell } from "@/components/app-shell";
 import { Backdrop } from "@/components/backdrop";
 import { getViewer, roleLabel } from "@/lib/auth";
 import { getAdminOverview } from "@/lib/admin";
-import { setUserActive, setUserRole } from "@/app/actions/admin";
+import { setUserActive, setUserRole, updatePaymentSettings } from "@/app/actions/admin";
 
 export const instant = false;
 export const metadata = { title: "لوحة الأدمن — نيوتن" };
@@ -179,27 +179,55 @@ export default async function AdminPage() {
             </ul>
           </section>
 
-          <section className="border border-line bg-white">
+          <section id="payments" className="border border-line bg-white">
             <div className="border-b border-line px-4 py-3">
               <h2 className="text-[13px] font-bold text-ink">إعدادات الدفع</h2>
             </div>
-            <ul className="divide-y divide-line">
-              <li className="flex items-baseline justify-between gap-2 px-4 py-2.5">
-                <span className="text-[11px] text-ink/70">إنستاباي</span>
-                <span className="font-mono text-[10px] text-ink tnum">{data.payments.instapay ?? "—"}</span>
-              </li>
-              <li className="flex items-baseline justify-between gap-2 px-4 py-2.5">
-                <span className="text-[11px] text-ink/70">فودافون كاش</span>
-                <span className="font-mono text-[10px] text-muted tnum">{data.payments.vodafone ?? "لسه مش متاح"}</span>
-              </li>
-              <li className="flex items-baseline justify-between gap-2 px-4 py-2.5">
-                <span className="text-[11px] text-ink/70">تحويل بنكي</span>
-                <span className="font-mono text-[10px] text-muted tnum">{data.payments.iban ?? "لسه مش متاح"}</span>
-              </li>
-            </ul>
-            <p className="border-t border-line px-4 py-2 text-[9px] leading-relaxed text-muted">
-              التعديل من هنا جاي في الخطوة الجاية — دلوقتي بيتعدل من قاعدة البيانات.
-            </p>
+            <form action={updatePaymentSettings} className="space-y-2.5 px-4 py-3">
+              <label className="block">
+                <span className="text-[10px] text-muted">إنستاباي</span>
+                <input
+                  name="instapay"
+                  defaultValue={data.payments.instapay ?? ""}
+                  placeholder="01030957997"
+                  className="mt-1 w-full border border-line bg-paper px-2.5 py-1.5 font-mono text-[11px] text-ink outline-none focus:border-brand"
+                />
+              </label>
+              <label className="block">
+                <span className="text-[10px] text-muted">فودافون كاش</span>
+                <input
+                  name="vodafone"
+                  defaultValue={data.payments.vodafone ?? ""}
+                  placeholder="لسه مش متاح"
+                  className="mt-1 w-full border border-line bg-paper px-2.5 py-1.5 font-mono text-[11px] text-ink outline-none focus:border-brand"
+                />
+              </label>
+              <label className="block">
+                <span className="text-[10px] text-muted">اسم البنك</span>
+                <input
+                  name="bank_name"
+                  defaultValue={data.payments.bank ?? ""}
+                  className="mt-1 w-full border border-line bg-paper px-2.5 py-1.5 text-[11px] text-ink outline-none focus:border-brand"
+                />
+              </label>
+              <label className="block">
+                <span className="text-[10px] text-muted">IBAN</span>
+                <input
+                  name="iban"
+                  defaultValue={data.payments.iban ?? ""}
+                  className="mt-1 w-full border border-line bg-paper px-2.5 py-1.5 font-mono text-[11px] text-ink outline-none focus:border-brand"
+                />
+              </label>
+              <button
+                type="submit"
+                className="w-full bg-brand px-3 py-1.5 text-[11px] font-bold text-[#111726] transition hover:bg-brand-dark"
+              >
+                احفظ بيانات الدفع
+              </button>
+              <p className="text-[9px] leading-relaxed text-muted">
+                أي خانة تسيبها فاضية = الطريقة دي متقفولة للطلبة في صفحة الدفع.
+              </p>
+            </form>
           </section>
         </div>
       </div>
