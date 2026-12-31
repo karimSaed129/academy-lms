@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { SiteHeader } from "@/components/site-header";
+import { AppShell } from "@/components/app-shell";
+import { Backdrop } from "@/components/backdrop";
 import { createClient } from "@/lib/supabase/server";
 import { answerQuestion, reviewOrder } from "@/app/actions/teacher";
 
@@ -89,9 +90,13 @@ export default async function TeacherPage() {
   }
 
   return (
-    <>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-10">
+    <AppShell
+      displayName={profile.full_name ?? "المدرس"}
+      subtitle={auth.user.email ?? undefined}
+      role={profile.role === "admin" ? "admin" : "teacher"}
+    >
+      <Backdrop />
+      <main className="w-full">
         <h1 className="text-2xl font-extrabold text-ink">لوحة المدرس</h1>
         <p className="mt-1 text-sm text-ink/70">
           {pending.length} طلب مستني المراجعة · {reviewed.length} طلب اتراجع
@@ -276,6 +281,6 @@ export default async function TeacherPage() {
           <Link href="/account" className="text-brand hover:underline">حسابي</Link>
         </p>
       </main>
-    </>
+    </AppShell>
   );
 }
