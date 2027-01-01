@@ -5,6 +5,7 @@ import { Backdrop } from "@/components/backdrop";
 import { createClient } from "@/lib/supabase/server";
 import { answerQuestion, gradeSubmission, reviewOrder } from "@/app/actions/teacher";
 import { createLesson, createModule, moveLesson, setLessonVideo, toggleLessonFlag } from "@/app/actions/content";
+import { issueCertificate } from "@/app/actions/certificates";
 
 export const instant = false;
 export const metadata = { title: "لوحة المدرس — نيوتن" };
@@ -68,9 +69,19 @@ export default async function TeacherPage() {
     .order("created_at", { ascending: false })
     .limit(100);
 
+  const { data: issuedCertificates } = await supabase
+    .from("certificates")
+    .select("student_id, course_id, serial")
+    .in("course_id", courseIds.length > 0 ? courseIds : ["00000000-0000-0000-0000-000000000000"]);
+
+  const certificateFor = (studentId: string, courseId: string) =>
+    (issuedCertificates ?? []).find((row) => row.student_id === studentId && row.course_id === courseId)?.serial ?? null;
+
   const { data: submissions } = await supabase
     .from("assignment_submissions")
-    .select("id, assignment_id, student_id, content, attachment_url, status, grade, submitted_at, assignments(title, max_points)")
+    .select(
+      "id, assignment_id, student_id, content, attachment_url, status, grade, submitted_at, assignments(title, max_points)",
+    )
     .order("submitted_at", { ascending: false })
     .limit(40);
 
@@ -260,6 +271,25 @@ export default async function TeacherPage() {
                     <span className="font-mono text-[10px] text-muted">
                       {new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "short" }).format(new Date(row.created_at))}
                     </span>
+                    {certificateFor(row.student_id, row.course_id) ? (
+                      <Link
+                        href={`/certificate/${certificateFor(row.student_id, row.course_id)}`}
+                        className="font-mono text-[10px] text-brand underline decoration-brand/40 underline-offset-4"
+                      >
+                        شهادة {certificateFor(row.student_id, row.course_id)}
+                      </Link>
+                    ) : (
+                      <form action={issueCertificate}>
+                        <input type="hidden" name="student_id" value={row.student_id} />
+                        <input type="hidden" name="course_id" value={row.course_id} />
+                        <button
+                          type="submit"
+                          className="border border-brand/45 px-2.5 py-1 text-[10px] font-bold text-brand transition hover:bg-brand/10"
+                        >
+                          إصدار شهادة
+                        </button>
+                      </form>
+                    )}
                   </li>
                 );
               })}

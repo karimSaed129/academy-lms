@@ -8,6 +8,7 @@ import { WeekFlip, type WeekDay } from "@/components/dashboard-3d/week-flip";
 import { createClient } from "@/lib/supabase/server";
 import { getDashboard } from "@/lib/dashboard";
 import { getViewer } from "@/lib/auth";
+import { getMyCertificates } from "@/lib/certificates";
 import { signOut } from "@/app/actions/auth";
 
 export const instant = false;
@@ -40,6 +41,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
 
   const viewer = await getViewer();
   const dashboard = await getDashboard(auth.user.id, auth.user.email?.split("@")[0] ?? "طالب");
+  const certificates = await getMyCertificates(auth.user.id);
   const now = new Date();
 
   // خطة الأسبوع: يومين فاتوا + النهارده + 4 جايين، عشان المتأخر يبان بلونه
@@ -189,6 +191,35 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
               )}
             </section>
           </div>
+
+          <section id="certificates" className="mt-6 border border-line bg-white">
+            <div className="flex items-baseline justify-between border-b border-line px-4 py-3">
+              <h2 className="text-[13px] font-bold text-ink">شهاداتي</h2>
+              <span className="label-mono">CERTIFICATES</span>
+            </div>
+            {certificates.length === 0 ? (
+              <p className="px-4 py-8 text-center text-[11px] text-muted">
+                لما تخلص دورة، المدرس بيصدر شهادتك وبتظهر هنا برقمها المسلسل.
+              </p>
+            ) : (
+              <ul className="divide-y divide-line">
+                {certificates.map((certificate) => (
+                  <li key={certificate.serial} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-[12px] font-semibold text-ink">{certificate.course_title}</p>
+                      <p className="font-mono text-[10px] text-muted">{certificate.serial}</p>
+                    </div>
+                    <Link
+                      href={`/certificate/${certificate.serial}`}
+                      className="shrink-0 text-[11px] font-bold text-brand underline decoration-brand/40 underline-offset-4"
+                    >
+                      افتح الشهادة
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </div>
 
         {/* العمود الضيق — أعمدة الأرقام المجسّمة */}
