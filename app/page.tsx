@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CourseCard } from "@/components/course-card";
+import { Journey } from "@/components/journey";
 import { SiteHeader } from "@/components/site-header";
 import { getPublishedCourses } from "@/lib/queries";
 import { paymentMethods, teacher } from "@/lib/data";
@@ -106,6 +107,9 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* رحلة الطالب */}
+        <Journey />
 
         {/* Courses */}
         <section id="courses" className="mx-auto max-w-6xl px-5 py-16">
