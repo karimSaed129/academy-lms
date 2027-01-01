@@ -112,12 +112,12 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
               href={`/learn/${card.courseSlug}/${card.lessonId}`}
             />
           ) : (
-            <section className="glass-dark glass-shine overflow-hidden rounded-[14px] p-5 text-[#e7e9ee] sm:p-6">
+            <section className="overflow-hidden rounded-[14px] border border-line bg-white p-5 text-ink sm:p-6">
               {card.state === "expired" ? (
                 <>
-                  <span className="font-mono text-[9px] tracking-[0.18em] text-[#e7e9ee]/40">SUBSCRIPTION</span>
+                  <span className="font-mono text-[9px] tracking-[0.18em] text-muted">SUBSCRIPTION</span>
                   <h2 className="mt-3 text-[20px] font-bold leading-snug sm:text-[24px]">اشتراكك خلص</h2>
-                  <p className="mt-1 max-w-md text-[12px] leading-relaxed text-[#e7e9ee]/55">
+                  <p className="mt-1 max-w-md text-[12px] leading-relaxed text-ink/60">
                     الدروس في «{card.courseTitle}» مقفولة لحد ما تجدد. كل تقدمك محفوظ وبيبدأ من نفس اللحظة.
                   </p>
                   <Link
@@ -129,9 +129,9 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
                 </>
               ) : (
                 <>
-                  <span className="font-mono text-[9px] tracking-[0.18em] text-[#e7e9ee]/40">START</span>
+                  <span className="font-mono text-[9px] tracking-[0.18em] text-muted">START</span>
                   <h2 className="mt-3 text-[20px] font-bold leading-snug sm:text-[24px]">ابدأ أول دورة ليك</h2>
-                  <p className="mt-1 max-w-md text-[12px] leading-relaxed text-[#e7e9ee]/55">
+                  <p className="mt-1 max-w-md text-[12px] leading-relaxed text-ink/60">
                     اشترك في دورة، والوصول بيتفتح بعد موافقة المدرس على الدفع.
                   </p>
                   <Link

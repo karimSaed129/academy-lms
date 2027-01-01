@@ -62,7 +62,7 @@ export function ContinueSlab(props: SlabProps) {
       // خلفية جوه المشهد — الزجاج محتاج حاجة وراه يعكسها ويكسرها
       const back = new THREE.Mesh(
         new THREE.PlaneGeometry(24, 14),
-        new THREE.MeshBasicMaterial({ color: 0x0a1220 }),
+        new THREE.MeshBasicMaterial({ color: 0xf7f3ea }),
       );
       back.position.z = -4.2;
       scene.add(back);
@@ -87,7 +87,7 @@ export function ContinueSlab(props: SlabProps) {
       glow.position.set(-2.6, 1.9, -3.4);
       scene.add(glow);
 
-      const grid = new THREE.GridHelper(18, 26, 0x2a3b57, 0x1b2942);
+      const grid = new THREE.GridHelper(18, 26, 0xd9d1bd, 0xe8e2d3);
       grid.position.set(0, -2.1, -1.6);
       grid.rotation.x = Math.PI / 2.6;
       scene.add(grid);
@@ -117,7 +117,7 @@ export function ContinueSlab(props: SlabProps) {
       geometry.center();
 
       const material = new THREE.MeshPhysicalMaterial({
-        color: 0x24344f,
+        color: 0xe8eef8,
         metalness: 0.25,
         roughness: 0.07,
         ior: 1.45,
@@ -135,7 +135,7 @@ export function ContinueSlab(props: SlabProps) {
       const backPlate = new THREE.Mesh(
         geometry,
         new THREE.MeshPhysicalMaterial({
-          color: 0x18243a,
+          color: 0xcdd7e6,
           roughness: 0.3,
           metalness: 0.1,
           transparent: true,
@@ -148,14 +148,14 @@ export function ContinueSlab(props: SlabProps) {
 
       scene.add(group);
 
-      scene.add(new THREE.AmbientLight(0x8fa4c8, 0.7));
-      const key = new THREE.DirectionalLight(0xffe6b0, 2.1);
+      scene.add(new THREE.AmbientLight(0xb9c6dd, 0.85));
+      const key = new THREE.DirectionalLight(0xffe9bd, 1.5);
       key.position.set(-3, 4, 4);
       scene.add(key);
-      const fill = new THREE.DirectionalLight(0x6f8bd6, 1.1);
+      const fill = new THREE.DirectionalLight(0x9fb4e0, 0.8);
       fill.position.set(4, -2, 3);
       scene.add(fill);
-      const edge = new THREE.PointLight(0xd8b45f, 12, 9);
+      const edge = new THREE.PointLight(0xc19434, 9, 9);
       edge.position.set(2.6, 1.8, 2.2);
       scene.add(edge);
 
@@ -256,7 +256,7 @@ export function ContinueSlab(props: SlabProps) {
   return (
     <section
       ref={hostRef}
-      className="relative overflow-hidden rounded-[14px] border border-brand/25 bg-[#0b1220]"
+      className="relative overflow-hidden rounded-[14px] border border-line bg-[#fbf8f1] shadow-[0_18px_40px_-34px_rgba(15,26,43,0.5)]"
       style={{ minHeight: 240 }}
     >
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
@@ -269,28 +269,28 @@ export function ContinueSlab(props: SlabProps) {
           style={{
             transform: `perspective(900px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
             background:
-              "radial-gradient(120% 90% at 12% 0%, rgba(216,180,95,0.16), transparent 55%), linear-gradient(152deg, rgba(24,34,52,0.95), rgba(11,17,29,0.98))",
-            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -1px 0 rgba(0,0,0,0.4)",
+              "radial-gradient(120% 90% at 12% 0%, rgba(193,148,52,0.18), transparent 55%), linear-gradient(152deg, rgba(255,255,255,0.96), rgba(246,242,233,0.98))",
+            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(15,26,43,0.06)",
           }}
         />
       ) : null}
 
       <div className="relative flex min-h-[240px] flex-col justify-between p-5 sm:p-6">
         <div className="flex items-baseline justify-between">
-          <span className="font-mono text-[9px] tracking-[0.18em] text-[#e7e9ee]/40">CONTINUE</span>
-          <span className="font-mono text-[10px] text-[#e7e9ee]/45 tnum">{props.progressPct}%</span>
+          <span className="font-mono text-[9px] tracking-[0.18em] text-muted">CONTINUE</span>
+          <span className="font-mono text-[10px] text-muted tnum">{props.progressPct}%</span>
         </div>
 
         <div className="mt-4">
-          <p className="text-[11px] text-[#e7e9ee]/45">{props.moduleTitle}</p>
-          <h2 className="mt-1 max-w-lg text-[20px] font-bold leading-snug text-[#e7e9ee] sm:text-[24px]">
+          <p className="text-[11px] text-muted">{props.moduleTitle}</p>
+          <h2 className="mt-1 max-w-lg text-[20px] font-bold leading-snug text-ink sm:text-[24px]">
             {props.lessonTitle}
           </h2>
         </div>
 
         <div className="mt-4">
-          <div className="h-px w-full bg-[#e7e9ee]/15">
-            <div className="h-px bg-[#e7e9ee]/75" style={{ width: `${props.progressPct}%` }} />
+          <div className="h-px w-full bg-[#0f1a2b]/15">
+            <div className="h-px bg-brand" style={{ width: `${props.progressPct}%` }} />
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Link
@@ -299,9 +299,9 @@ export function ContinueSlab(props: SlabProps) {
             >
               كمّل من <span className="font-mono tnum">{props.positionLabel}</span>
             </Link>
-            <span className="text-[11px] text-[#e7e9ee]/45">{props.courseTitle}</span>
+            <span className="text-[11px] text-muted">{props.courseTitle}</span>
           </div>
-          <p className="mt-3 font-mono text-[10px] tracking-[0.08em] text-[#e7e9ee]/35">{props.dueLabel}</p>
+          <p className="mt-3 font-mono text-[10px] tracking-[0.08em] text-muted">{props.dueLabel}</p>
         </div>
       </div>
     </section>
