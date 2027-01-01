@@ -33,7 +33,7 @@
 | --- | --- |
 | الواجهة | Next.js (App Router) + TypeScript |
 | التنسيق | Tailwind CSS v4 — عربي RTL |
-| الخطوط | Alexandria (عناوين) · IBM Plex Sans Arabic (نص) · IBM Plex Mono (أرقام) — مستضافة في `public/fonts` |
+| الخطوط | Noto Kufi Arabic (عناوين) · IBM Plex Sans Arabic (نص) · IBM Plex Mono (أرقام) — مستضافة في `public/fonts` |
 | قاعدة البيانات والدخول والتخزين | Supabase (Postgres + RLS) |
 | الفيديو | Bunny Stream بروابط موقعة (لسه) |
 | الاستضافة | Vercel |
