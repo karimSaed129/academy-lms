@@ -36,7 +36,11 @@ export default async function TeacherPage() {
 
   if (!profile || (profile.role !== "teacher" && profile.role !== "admin")) notFound();
 
-  const { data: courses } = await supabase.from("courses").select("id").eq("teacher_id", auth.user.id);
+  // الأدمن بيشوف كل الدورات، والمعلم بيشوف دوراته بس
+  const isAdmin = profile.role === "admin";
+  const { data: courses } = isAdmin
+    ? await supabase.from("courses").select("id")
+    : await supabase.from("courses").select("id").eq("teacher_id", auth.user.id);
   const courseIds = (courses ?? []).map((course) => course.id);
 
   const { data: orders } = await supabase
