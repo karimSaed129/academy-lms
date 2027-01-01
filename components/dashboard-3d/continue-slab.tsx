@@ -36,7 +36,10 @@ export function ContinueSlab(props: SlabProps) {
       probe = null;
     }
 
-    if (reduced || narrow || !probe) {
+    // الكارت بقى فاتح، فبلاطة الزجاج الغامقة مش مكانها فوق النص —
+    // بنستخدم نسخة CSS خفيفة (تدرّج + شبكة + لمعة جولد) على كل الأجهزة.
+    const lightCard = true;
+    if (lightCard || reduced || narrow || !probe) {
       setMode("css");
       return;
     }
@@ -269,7 +272,8 @@ export function ContinueSlab(props: SlabProps) {
           style={{
             transform: `perspective(900px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
             background:
-              "radial-gradient(120% 90% at 12% 0%, rgba(193,148,52,0.18), transparent 55%), linear-gradient(152deg, rgba(255,255,255,0.96), rgba(246,242,233,0.98))",
+              "linear-gradient(to right, rgba(15,26,43,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,26,43,0.05) 1px, transparent 1px), radial-gradient(120% 90% at 12% 0%, rgba(193,148,52,0.22), transparent 55%), linear-gradient(152deg, #fffdf8, #f4efe3)",
+            backgroundSize: "26px 26px, 26px 26px, auto, auto",
             boxShadow: "inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(15,26,43,0.06)",
           }}
         />
