@@ -4,6 +4,7 @@ import { AppShell } from "@/components/app-shell";
 import { Backdrop } from "@/components/backdrop";
 import { createClient } from "@/lib/supabase/server";
 import { answerQuestion, reviewOrder } from "@/app/actions/teacher";
+import { createLesson, createModule, moveLesson, setLessonVideo, toggleLessonFlag } from "@/app/actions/content";
 
 export const instant = false;
 export const metadata = { title: "لوحة المدرس — نيوتن" };
@@ -62,6 +63,25 @@ export default async function TeacherPage() {
     .in("course_id", courseIds.length > 0 ? courseIds : ["00000000-0000-0000-0000-000000000000"])
     .order("created_at", { ascending: false })
     .limit(100);
+
+  const { data: contentRows } = await supabase
+    .from("courses")
+    .select(
+      "id, title, modules(id, title, position, lessons(id, title, kind, position, duration_seconds, is_published, is_free_preview, video_asset_id))",
+    )
+    .in("id", courseIds.length > 0 ? courseIds : ["00000000-0000-0000-0000-000000000000"]);
+
+  const contentCourses = (contentRows ?? []).map((course) => {
+    const modules = [...(Array.isArray(course.modules) ? course.modules : [])]
+      .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+      .map((module) => ({
+        ...module,
+        lessons: [...(Array.isArray(module.lessons) ? module.lessons : [])].sort(
+          (a, b) => (a.position ?? 0) - (b.position ?? 0),
+        ),
+      }));
+    return { ...course, modules, lessonCount: modules.reduce((sum, module) => sum + module.lessons.length, 0) };
+  });
 
   const { data: openQuestions } = await supabase
     .from("lesson_questions")
@@ -274,6 +294,137 @@ export default async function TeacherPage() {
                 );
               })}
             </ul>
+          )}
+        </section>
+
+
+        <section id="content" className="mt-10">
+          <h2 className="text-lg font-extrabold text-ink">المحتوى</h2>
+          <p className="mt-1 text-sm text-ink/70">وحدات ودروس كل دورة: ترتيب، نشر، ولينك الفيديو</p>
+
+          {contentCourses.length === 0 ? (
+            <p className="mt-3 rounded-2xl border border-dashed border-line bg-white px-4 py-8 text-center text-sm text-ink/70">
+              مفيش دورات على حسابك لسه.
+            </p>
+          ) : (
+            <div className="mt-3 space-y-4">
+              {contentCourses.map((course) => (
+                <div key={course.id} className="rounded-2xl border border-line bg-white p-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 className="font-bold text-ink">{course.title}</h3>
+                    <span className="font-mono text-[10px] text-muted">{course.lessonCount} درس · {course.modules.length} وحدة</span>
+                  </div>
+
+                  <div className="mt-3 space-y-3">
+                    {course.modules.map((module) => (
+                      <div key={module.id} className="rounded-xl border border-line bg-paper p-3">
+                        <p className="text-xs font-semibold text-ink/70">{module.title}</p>
+
+                        <ul className="mt-2 divide-y divide-line">
+                          {module.lessons.map((lesson) => (
+                            <li key={lesson.id} className="py-2">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="min-w-0">
+                                  <p className="truncate text-sm text-ink/85">{lesson.title}</p>
+                                  <p className="font-mono text-[9px] text-muted">
+                                    {lesson.duration_seconds ? `${Math.round(lesson.duration_seconds / 60)}د` : "بدون مدة"} ·{" "}
+                                    {lesson.is_published ? "منشور" : "مخفي"} · {lesson.is_free_preview ? "مفتوح" : "مقفول"}
+                                    {lesson.video_asset_id ? " · فيه فيديو" : " · بدون فيديو"}
+                                  </p>
+                                </div>
+
+                                <div className="flex items-center gap-1">
+                                  <form action={moveLesson}>
+                                    <input type="hidden" name="lesson_id" value={lesson.id} />
+                                    <input type="hidden" name="direction" value="up" />
+                                    <button type="submit" className="border border-line px-1.5 py-0.5 font-mono text-[10px] text-ink/60 hover:border-ink/30" aria-label="فوق">↑</button>
+                                  </form>
+                                  <form action={moveLesson}>
+                                    <input type="hidden" name="lesson_id" value={lesson.id} />
+                                    <input type="hidden" name="direction" value="down" />
+                                    <button type="submit" className="border border-line px-1.5 py-0.5 font-mono text-[10px] text-ink/60 hover:border-ink/30" aria-label="تحت">↓</button>
+                                  </form>
+                                  <form action={toggleLessonFlag}>
+                                    <input type="hidden" name="lesson_id" value={lesson.id} />
+                                    <input type="hidden" name="field" value="is_published" />
+                                    <input type="hidden" name="next" value={lesson.is_published ? "0" : "1"} />
+                                    <button type="submit" className="border border-line px-2 py-0.5 text-[10px] text-ink/60 hover:border-ink/30">
+                                      {lesson.is_published ? "إخفاء" : "نشر"}
+                                    </button>
+                                  </form>
+                                  <form action={toggleLessonFlag}>
+                                    <input type="hidden" name="lesson_id" value={lesson.id} />
+                                    <input type="hidden" name="field" value="is_free_preview" />
+                                    <input type="hidden" name="next" value={lesson.is_free_preview ? "0" : "1"} />
+                                    <button type="submit" className="border border-line px-2 py-0.5 text-[10px] text-ink/60 hover:border-ink/30">
+                                      {lesson.is_free_preview ? "اقفل المعاينة" : "افتح معاينة"}
+                                    </button>
+                                  </form>
+                                </div>
+                              </div>
+
+                              <form action={setLessonVideo} className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                                <input type="hidden" name="lesson_id" value={lesson.id} />
+                                <input
+                                  name="video_url"
+                                  defaultValue={lesson.video_asset_id ?? ""}
+                                  placeholder="لينك الفيديو (mp4 أو hls)"
+                                  className="min-w-0 flex-1 rounded-lg border border-line bg-white px-2 py-1 font-mono text-[10px] text-ink outline-none focus:border-brand"
+                                />
+                                <button type="submit" className="rounded-lg border border-line px-2 py-1 text-[10px] font-semibold text-ink/70 hover:border-brand hover:text-brand">
+                                  حفظ اللينك
+                                </button>
+                              </form>
+                            </li>
+                          ))}
+                        </ul>
+
+                        <form action={createLesson} className="mt-2 flex flex-wrap items-end gap-1.5 border-t border-line pt-2">
+                          <input type="hidden" name="module_id" value={module.id} />
+                          <input
+                            name="title"
+                            placeholder="اسم الدرس الجديد"
+                            className="min-w-0 flex-1 rounded-lg border border-line bg-white px-2 py-1 text-[11px] text-ink outline-none focus:border-brand"
+                          />
+                          <input
+                            name="minutes"
+                            type="number"
+                            min="0"
+                            placeholder="دقايق"
+                            className="w-16 rounded-lg border border-line bg-white px-2 py-1 font-mono text-[11px] text-ink outline-none focus:border-brand"
+                          />
+                          <select name="kind" className="rounded-lg border border-line bg-white px-1.5 py-1 text-[11px] text-ink outline-none">
+                            <option value="video">فيديو</option>
+                            <option value="live">حصة مباشرة</option>
+                            <option value="text">قراءة</option>
+                            <option value="quiz">اختبار</option>
+                            <option value="assignment">واجب</option>
+                          </select>
+                          <label className="flex items-center gap-1 text-[10px] text-ink/60">
+                            <input type="checkbox" name="free_preview" value="1" /> مفتوح
+                          </label>
+                          <button type="submit" className="rounded-lg bg-brand px-2.5 py-1 text-[11px] font-bold text-[#111726] hover:bg-brand-dark">
+                            أضف درس
+                          </button>
+                        </form>
+                      </div>
+                    ))}
+                  </div>
+
+                  <form action={createModule} className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-line pt-3">
+                    <input type="hidden" name="course_id" value={course.id} />
+                    <input
+                      name="title"
+                      placeholder="اسم وحدة جديدة (مثال: الوحدة الرابعة — الفيزياء الحديثة)"
+                      className="min-w-0 flex-1 rounded-lg border border-line bg-paper px-2 py-1 text-[11px] text-ink outline-none focus:border-brand"
+                    />
+                    <button type="submit" className="rounded-lg border border-line px-2.5 py-1 text-[11px] font-semibold text-ink/70 hover:border-brand hover:text-brand">
+                      أضف وحدة
+                    </button>
+                  </form>
+                </div>
+              ))}
+            </div>
           )}
         </section>
 
