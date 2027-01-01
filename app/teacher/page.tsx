@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { Backdrop } from "@/components/backdrop";
 import { createClient } from "@/lib/supabase/server";
-import { answerQuestion, reviewOrder } from "@/app/actions/teacher";
+import { answerQuestion, gradeSubmission, reviewOrder } from "@/app/actions/teacher";
 import { createLesson, createModule, moveLesson, setLessonVideo, toggleLessonFlag } from "@/app/actions/content";
 
 export const instant = false;
@@ -67,6 +67,12 @@ export default async function TeacherPage() {
     .in("course_id", courseIds.length > 0 ? courseIds : ["00000000-0000-0000-0000-000000000000"])
     .order("created_at", { ascending: false })
     .limit(100);
+
+  const { data: submissions } = await supabase
+    .from("assignment_submissions")
+    .select("id, assignment_id, student_id, content, attachment_url, status, grade, submitted_at, assignments(title, max_points)")
+    .order("submitted_at", { ascending: false })
+    .limit(40);
 
   const { data: contentRows } = await supabase
     .from("courses")
@@ -301,6 +307,71 @@ export default async function TeacherPage() {
           )}
         </section>
 
+
+
+        <section id="grading" className="mt-10">
+          <h2 className="text-lg font-extrabold text-ink">تسليمات الواجبات</h2>
+          <p className="mt-1 text-sm text-ink/70">{(submissions ?? []).filter((row) => row.status !== "graded").length} تسليم مستني تصحيح</p>
+
+          {!submissions || submissions.length === 0 ? (
+            <p className="mt-3 rounded-2xl border border-dashed border-line bg-white px-4 py-8 text-center text-sm text-ink/70">
+              مفيش تسليمات لسه.
+            </p>
+          ) : (
+            <ul className="mt-3 space-y-3">
+              {submissions.map((row) => {
+                const assignment = Array.isArray(row.assignments) ? row.assignments[0] : row.assignments;
+                const graded = row.status === "graded";
+                return (
+                  <li key={row.id} className="rounded-2xl border border-line bg-white p-4">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-ink">{assignment?.title ?? "واجب"}</p>
+                        <p className="truncate text-[11px] text-muted">
+                          {studentName(row.student_id)} · {new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(row.submitted_at))}
+                        </p>
+                      </div>
+                      <span className={graded ? "rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-bold text-brand-dark" : "rounded-full bg-paper px-2 py-0.5 text-[10px] font-semibold text-ink/60"}>
+                        {graded ? `${row.grade ?? "—"}/${assignment?.max_points ?? "—"}` : "مستني التصحيح"}
+                      </span>
+                    </div>
+
+                    {row.content ? (
+                      <p className="mt-2 whitespace-pre-line rounded-xl bg-paper px-3 py-2 text-sm leading-relaxed text-ink/80">{row.content}</p>
+                    ) : null}
+                    {row.attachment_url ? (
+                      <a href={row.attachment_url} target="_blank" rel="noreferrer" className="mt-1 inline-block font-mono text-[10px] text-brand hover:underline">
+                        مرفق الطالب
+                      </a>
+                    ) : null}
+
+                    <form action={gradeSubmission} className="mt-2 flex flex-wrap items-end gap-2">
+                      <input type="hidden" name="submission_id" value={row.id} />
+                      <input
+                        name="grade"
+                        type="number"
+                        min="0"
+                        max={assignment?.max_points ?? 100}
+                        step="0.5"
+                        defaultValue={row.grade ?? ""}
+                        placeholder="الدرجة"
+                        className="w-20 rounded-lg border border-line bg-paper px-2 py-1 font-mono text-[11px] text-ink outline-none focus:border-brand"
+                      />
+                      <input
+                        name="feedback"
+                        placeholder="ملاحظة للطالب (اختياري)"
+                        className="min-w-0 flex-1 rounded-lg border border-line bg-paper px-2 py-1 text-[11px] text-ink outline-none focus:border-brand"
+                      />
+                      <button type="submit" className="rounded-lg bg-brand px-3 py-1 text-[11px] font-bold text-[#111726] hover:bg-brand-dark">
+                        {graded ? "حدّث الدرجة" : "صحّح"}
+                      </button>
+                    </form>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
 
         <section id="content" className="mt-10">
           <h2 className="text-lg font-extrabold text-ink">المحتوى</h2>

@@ -8,7 +8,7 @@ const NAV: Record<Role, { href: string; label: string; icon: string }[]> = {
     { href: "/account", label: "الرئيسية", icon: "home" },
     { href: "/#courses", label: "الدورات", icon: "book" },
     { href: "/account#week", label: "الحصص المباشرة", icon: "live" },
-    { href: "/account#upcoming", label: "الواجبات والاختبارات", icon: "check" },
+    { href: "/assignments", label: "الواجبات والاختبارات", icon: "check" },
     { href: "/account#results", label: "النتائج", icon: "chart" },
   ],
   teacher: [

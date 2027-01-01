@@ -103,3 +103,30 @@ export async function answerQuestion(formData: FormData): Promise<void> {
 
   revalidatePath("/teacher");
 }
+
+
+// تصحيح تسليم واجب: الدرجة والملاحظة (RLS بتقصرها على تسليمات دورات المعلم)
+export async function gradeSubmission(formData: FormData): Promise<void> {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return;
+
+  const submissionId = String(formData.get("submission_id") ?? "");
+  const grade = Number(formData.get("grade") ?? "");
+  const feedback = String(formData.get("feedback") ?? "").trim();
+  if (!submissionId || !Number.isFinite(grade)) return;
+
+  await supabase
+    .from("assignment_submissions")
+    .update({
+      grade,
+      feedback: feedback || null,
+      status: "graded",
+      graded_by: auth.user.id,
+      graded_at: new Date().toISOString(),
+    })
+    .eq("id", submissionId);
+
+  revalidatePath("/teacher");
+  revalidatePath("/assignments");
+}
