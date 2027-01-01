@@ -85,7 +85,7 @@ export function WeekFlip({ days, initialIndex }: { days: WeekDay[]; initialIndex
             <span
               className={
                 dayIndex === index
-                  ? "block font-mono text-[14px] font-medium leading-tight text-brand tnum"
+                  ? "block font-mono text-[14px] font-medium leading-tight text-brand-deep tnum"
                   : "block font-mono text-[14px] font-medium leading-tight text-ink/70 tnum"
               }
             >
@@ -119,7 +119,7 @@ export function WeekFlip({ days, initialIndex }: { days: WeekDay[]; initialIndex
                 type="button"
                 onClick={() => go(Math.max(0, index - 1), -1)}
                 disabled={index === 0}
-                className="border border-line px-1.5 py-0.5 font-mono text-[10px] text-ink/60 transition hover:border-brand hover:text-brand disabled:opacity-25"
+                className="border border-line px-1.5 py-0.5 font-mono text-[10px] text-ink/60 transition hover:border-brand hover:text-brand-deep disabled:opacity-25"
                 aria-label="اليوم السابق"
               >
                 ←
@@ -128,7 +128,7 @@ export function WeekFlip({ days, initialIndex }: { days: WeekDay[]; initialIndex
                 type="button"
                 onClick={() => go(Math.min(days.length - 1, index + 1), 1)}
                 disabled={index === days.length - 1}
-                className="border border-line px-1.5 py-0.5 font-mono text-[10px] text-ink/60 transition hover:border-brand hover:text-brand disabled:opacity-25"
+                className="border border-line px-1.5 py-0.5 font-mono text-[10px] text-ink/60 transition hover:border-brand hover:text-brand-deep disabled:opacity-25"
                 aria-label="اليوم التالي"
               >
                 →

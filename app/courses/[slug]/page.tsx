@@ -47,9 +47,9 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
         <div className="border-b border-line bg-white">
           <div className="mx-auto max-w-6xl px-5 py-10">
             <nav className="text-xs text-muted">
-              <Link href="/" className="hover:text-brand">الرئيسية</Link>
+              <Link href="/" className="hover:text-brand-deep">الرئيسية</Link>
               <span className="mx-2">/</span>
-              <Link href="/#courses" className="hover:text-brand">الدورات</Link>
+              <Link href="/#courses" className="hover:text-brand-deep">الدورات</Link>
               <span className="mx-2">/</span>
               <span className="text-ink/70">{course.title}</span>
             </nav>
@@ -152,9 +152,9 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
                           {canOpen ? (
                             <Link
                               href={`/learn/${course.slug}/${lesson.id}`}
-                              className="flex items-center gap-2 text-sm text-ink/80 transition hover:text-brand"
+                              className="flex items-center gap-2 text-sm text-ink/80 transition hover:text-brand-deep"
                             >
-                              <span className="text-brand">{lesson.kind === "live" ? "●" : "▶"}</span>
+                              <span className="text-brand-deep">{lesson.kind === "live" ? "●" : "▶"}</span>
                               {lesson.title}
                             </Link>
                           ) : (

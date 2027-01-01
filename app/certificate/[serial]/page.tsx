@@ -27,7 +27,7 @@ export default async function CertificatePage({ params }: PageProps<"/certificat
             <h1 className="mt-3 text-xl font-bold text-ink">مفيش شهادة بالرقم ده</h1>
             <p className="mt-2 font-mono text-[12px] text-muted">{clean}</p>
             <p className="mt-4 text-[13px] text-ink/70">راجع الرقم مع المدرس، أو ابعت اللينك اللي وصلك زي ما هو.</p>
-            <Link href="/" className="mt-6 inline-block border border-brand/50 px-4 py-2 text-[12px] font-bold text-brand transition hover:bg-brand/10">
+            <Link href="/" className="mt-6 inline-block border border-brand/50 px-4 py-2 text-[12px] font-bold text-brand-deep transition hover:bg-brand/10">
               الرئيسية
             </Link>
           </div>
@@ -35,9 +35,9 @@ export default async function CertificatePage({ params }: PageProps<"/certificat
           <>
             <p className="label-mono">VERIFIED · شهادة موثّقة</p>
 
-            <article className="relative mt-4 overflow-hidden border border-brand/35 bg-[#0c1523] px-6 py-10 sm:px-12 sm:py-14">
+            <article className="relative mt-4 overflow-hidden border border-brand/45 bg-[#fffdf7] px-6 py-10 shadow-[0_24px_60px_-40px_rgba(15,26,43,0.45)] sm:px-12 sm:py-14">
               <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-brand/70 to-transparent" />
-              <span className="pointer-events-none absolute -left-24 -top-24 size-64 rounded-full bg-brand/10 blur-3xl" />
+              <span className="pointer-events-none absolute -left-24 -top-24 size-64 rounded-full bg-brand/15 blur-3xl" />
 
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
@@ -46,7 +46,7 @@ export default async function CertificatePage({ params }: PageProps<"/certificat
                 </div>
                 <div className="text-end">
                   <p className="label-mono">SERIAL</p>
-                  <p className="mt-1 font-mono text-[13px] tracking-[0.14em] text-brand">{certificate.serial}</p>
+                  <p className="mt-1 font-mono text-[13px] tracking-[0.14em] text-brand-deep">{certificate.serial}</p>
                 </div>
               </div>
 
@@ -76,7 +76,7 @@ export default async function CertificatePage({ params }: PageProps<"/certificat
                 </div>
                 <div>
                   <dt className="label-mono">STATUS</dt>
-                  <dd className="mt-1 text-[12px] text-brand">سارية</dd>
+                  <dd className="mt-1 text-[12px] text-brand-deep">سارية</dd>
                 </div>
               </dl>
 
@@ -87,7 +87,7 @@ export default async function CertificatePage({ params }: PageProps<"/certificat
                     academy-lms-nine.vercel.app/certificate/{certificate.serial}
                   </span>
                 </p>
-                <span className="grid size-14 place-items-center rounded-full border border-brand/50 font-display text-lg text-brand">ن</span>
+                <span className="grid size-14 place-items-center rounded-full border border-brand/50 font-display text-lg text-brand-deep">ن</span>
               </div>
             </article>
 

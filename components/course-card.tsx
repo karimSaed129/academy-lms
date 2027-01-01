@@ -35,7 +35,7 @@ export function CourseCard({ course }: { course: CourseCardData }) {
         </div>
         <Link
           href={`/courses/${course.slug}`}
-          className="rounded-xl border border-brand px-4 py-2 text-sm font-semibold text-brand transition hover:bg-brand hover:text-[#111726]"
+          className="rounded-xl border border-brand px-4 py-2 text-sm font-semibold text-brand-deep transition hover:bg-brand hover:text-[#111726]"
         >
           تفاصيل الدورة
         </Link>

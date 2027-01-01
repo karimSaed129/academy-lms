@@ -47,14 +47,14 @@ export function AuthForm({ mode, next }: Props) {
         {mode === "login" ? (
           <>
             معندكش حساب؟{" "}
-            <Link href="/signup" className="font-semibold text-brand hover:underline">
+            <Link href="/signup" className="font-semibold text-brand-deep hover:underline">
               اعمل حساب
             </Link>
           </>
         ) : (
           <>
             عندك حساب؟{" "}
-            <Link href="/login" className="font-semibold text-brand hover:underline">
+            <Link href="/login" className="font-semibold text-brand-deep hover:underline">
               سجّل دخول
             </Link>
           </>

@@ -40,7 +40,7 @@ export default async function HomePage() {
               </span>
               <h1 className="mt-5 text-4xl font-extrabold leading-[1.25] text-ink md:text-5xl">
                 دروس الفيزياء كلها في مكان واحد،
-                <span className="text-brand"> ومتابعة لكل طالب</span>
+                <span className="text-brand-deep"> ومتابعة لكل طالب</span>
               </h1>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-ink/70">
                 فيديوهات شرح مرتبة وحدات ودروس، حصة مباشرة كل أسبوع، واجبات بتتصحح، وامتحانات
@@ -55,7 +55,7 @@ export default async function HomePage() {
                 </Link>
                 <Link
                   href="#how"
-                  className="rounded-xl border border-line px-6 py-3 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand"
+                  className="rounded-xl border border-line px-6 py-3 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand-deep"
                 >
                   إزاي بتشتغل؟
                 </Link>

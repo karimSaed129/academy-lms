@@ -156,7 +156,7 @@ export function AppShell({
                 href={tab.href}
                 className={
                   index === 0
-                    ? "flex flex-col items-center gap-1 py-1 text-[10px] font-semibold text-brand"
+                    ? "flex flex-col items-center gap-1 py-1 text-[10px] font-semibold text-brand-deep"
                     : "flex flex-col items-center gap-1 py-1 text-[10px] text-ink/50"
                 }
               >

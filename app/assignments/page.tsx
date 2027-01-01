@@ -159,7 +159,7 @@ export default async function AssignmentsPage() {
       )}
 
       <p className="mt-6 text-[11px] text-muted">
-        <Link href="/account" className="text-brand hover:underline">رجوع للوحة التقدم</Link>
+        <Link href="/account" className="text-brand-deep hover:underline">رجوع للوحة التقدم</Link>
       </p>
     </AppShell>
   );

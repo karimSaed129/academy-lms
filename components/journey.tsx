@@ -41,7 +41,7 @@ function LessonVisual() {
     <div className="overflow-hidden rounded-[10px] border border-line bg-white">
       <div className="flex items-center justify-between border-b border-line px-3 py-2">
         <span className="font-mono text-[9px] tracking-[0.14em] text-muted">LESSON 03 / 09</span>
-        <span className="font-mono text-[9px] text-brand">42%</span>
+        <span className="font-mono text-[9px] text-brand-deep">42%</span>
       </div>
       <div className="relative aspect-video bg-[#080d16]">
         <div className="absolute inset-0 flex items-center justify-center">
@@ -119,7 +119,7 @@ function CertificateVisual() {
       <p className="mt-1 font-mono text-[9px] text-muted">NWT-2027-WKGU7Q</p>
       <div className="mt-3 flex items-center justify-between border-t border-line pt-2">
         <span className="text-[9px] text-muted">الصف الثالث الثانوي</span>
-        <span className="font-mono text-[9px] text-brand">2027</span>
+        <span className="font-mono text-[9px] text-brand-deep">2027</span>
       </div>
     </div>
   );
@@ -192,7 +192,7 @@ export function Journey() {
                   <div className="flex items-baseline gap-3">
                     <span className="font-mono text-[10px] tracking-[0.14em] text-muted">{step.label}</span>
                     <span className="h-px flex-1 bg-line" />
-                    <span className="font-mono text-[10px] text-brand tnum">0{index + 1}</span>
+                    <span className="font-mono text-[10px] text-brand-deep tnum">0{index + 1}</span>
                   </div>
                   <h3 className="mt-3 text-xl font-bold text-ink md:text-2xl">{step.title}</h3>
                   <p className="mt-2 max-w-md text-[13px] leading-relaxed text-ink/65">{step.body}</p>

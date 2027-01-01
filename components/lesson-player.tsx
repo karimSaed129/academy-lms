@@ -130,7 +130,7 @@ function Chapters({
                         {item.durationMinutes ? (
                           <span className="font-mono text-[10px] text-muted tnum">{item.durationMinutes}د</span>
                         ) : null}
-                        {item.isFreePreview ? <span className="text-[10px] font-semibold text-brand">مفتوح</span> : null}
+                        {item.isFreePreview ? <span className="text-[10px] font-semibold text-brand-deep">مفتوح</span> : null}
                       </span>
                     ) : null}
                   </span>
@@ -367,9 +367,9 @@ export function LessonPlayer(data: LessonPlayerData) {
                 {KIND_LABELS[lesson.kind] ?? "درس"} · {clock(lessonDuration)}
               </span>
               {lesson.isFreePreview ? (
-                <span className="text-[10px] font-semibold text-brand">معاينة مجانية</span>
+                <span className="text-[10px] font-semibold text-brand-deep">معاينة مجانية</span>
               ) : null}
-              {completed ? <span className="text-[10px] font-semibold text-emerald-300">مكتمل</span> : null}
+              {completed ? <span className="text-[10px] font-semibold text-emerald-700">مكتمل</span> : null}
             </div>
 
             <h1 className="mt-2 max-w-2xl text-[22px] font-bold leading-snug text-ink sm:text-[26px]">{lesson.title}</h1>
@@ -415,7 +415,7 @@ export function LessonPlayer(data: LessonPlayerData) {
               {prev ? (
                 <Link
                   href={`/learn/${course.slug}/${prev.id}`}
-                  className="flex items-center gap-1.5 px-2 py-2 text-[12px] font-semibold text-ink/55 transition hover:text-brand"
+                  className="flex items-center gap-1.5 px-2 py-2 text-[12px] font-semibold text-ink/55 transition hover:text-brand-deep"
                 >
                   <IconArrow direction="start" />
                   السابق
@@ -424,7 +424,7 @@ export function LessonPlayer(data: LessonPlayerData) {
               {next ? (
                 <Link
                   href={`/learn/${course.slug}/${next.id}`}
-                  className="flex items-center gap-1.5 px-2 py-2 text-[12px] font-semibold text-ink/70 transition hover:text-brand"
+                  className="flex items-center gap-1.5 px-2 py-2 text-[12px] font-semibold text-ink/70 transition hover:text-brand-deep"
                 >
                   التالي
                   <IconArrow />
@@ -491,7 +491,7 @@ export function LessonPlayer(data: LessonPlayerData) {
                     {isSavingNote ? "بيتحفظ…" : "احفظ الملاحظة"}
                   </button>
                 </div>
-                {noteError ? <p className="mt-2 text-[11px] font-semibold text-red-300">{noteError}</p> : null}
+                {noteError ? <p className="mt-2 text-[11px] font-semibold text-red-600">{noteError}</p> : null}
               </form>
 
               {notes.length === 0 ? (
@@ -507,7 +507,7 @@ export function LessonPlayer(data: LessonPlayerData) {
                           type="button"
                           onClick={() => seekTo(note.atSeconds ?? 0)}
                           disabled={!hasVideo}
-                          className="shrink-0 border border-line px-1.5 py-0.5 font-mono text-[10px] text-ink/70 tnum transition hover:border-brand hover:text-brand disabled:opacity-50"
+                          className="shrink-0 border border-line px-1.5 py-0.5 font-mono text-[10px] text-ink/70 tnum transition hover:border-brand hover:text-brand-deep disabled:opacity-50"
                         >
                           {clock(note.atSeconds)}
                         </button>
@@ -518,7 +518,7 @@ export function LessonPlayer(data: LessonPlayerData) {
                       <button
                         type="button"
                         onClick={() => removeNote(note.id)}
-                        className="shrink-0 text-[10px] text-muted transition hover:text-red-300"
+                        className="shrink-0 text-[10px] text-muted transition hover:text-red-600"
                       >
                         حذف
                       </button>
@@ -553,7 +553,7 @@ export function LessonPlayer(data: LessonPlayerData) {
                     {isAsking ? "بيبعت…" : "ابعت السؤال"}
                   </button>
                 </div>
-                {questionError ? <p className="mt-2 text-[11px] font-semibold text-red-300">{questionError}</p> : null}
+                {questionError ? <p className="mt-2 text-[11px] font-semibold text-red-600">{questionError}</p> : null}
               </form>
 
               {questions.length === 0 ? (
@@ -570,7 +570,7 @@ export function LessonPlayer(data: LessonPlayerData) {
                             type="button"
                             onClick={() => seekTo(question.atSeconds ?? 0)}
                             disabled={!hasVideo}
-                            className="shrink-0 border border-line px-1.5 py-0.5 font-mono text-[10px] text-ink/70 tnum transition hover:border-brand hover:text-brand disabled:opacity-50"
+                            className="shrink-0 border border-line px-1.5 py-0.5 font-mono text-[10px] text-ink/70 tnum transition hover:border-brand hover:text-brand-deep disabled:opacity-50"
                           >
                             {clock(question.atSeconds)}
                           </button>

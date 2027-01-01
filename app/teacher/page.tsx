@@ -189,7 +189,7 @@ export default async function TeacherPage() {
                               href={receipts[order.id]}
                               target="_blank"
                               rel="noreferrer"
-                              className="font-semibold text-brand hover:underline"
+                              className="font-semibold text-brand-deep hover:underline"
                             >
                               افتح الصورة
                             </a>
@@ -220,7 +220,7 @@ export default async function TeacherPage() {
                         type="submit"
                         name="decision"
                         value="reject"
-                        className="rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink transition hover:border-red-300 hover:text-red-300"
+                        className="rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink transition hover:border-red-500 hover:text-red-600"
                       >
                         رفض
                       </button>
@@ -274,7 +274,7 @@ export default async function TeacherPage() {
                     {certificateFor(row.student_id, row.course_id) ? (
                       <Link
                         href={`/certificate/${certificateFor(row.student_id, row.course_id)}`}
-                        className="font-mono text-[10px] text-brand underline decoration-brand/40 underline-offset-4"
+                        className="font-mono text-[10px] text-brand-deep underline decoration-brand/40 underline-offset-4"
                       >
                         شهادة {certificateFor(row.student_id, row.course_id)}
                       </Link>
@@ -284,7 +284,7 @@ export default async function TeacherPage() {
                         <input type="hidden" name="course_id" value={row.course_id} />
                         <button
                           type="submit"
-                          className="border border-brand/45 px-2.5 py-1 text-[10px] font-bold text-brand transition hover:bg-brand/10"
+                          className="border border-brand/45 px-2.5 py-1 text-[10px] font-bold text-brand-deep transition hover:bg-brand/10"
                         >
                           إصدار شهادة
                         </button>
@@ -370,7 +370,7 @@ export default async function TeacherPage() {
                       <p className="mt-2 whitespace-pre-line rounded-xl bg-paper px-3 py-2 text-sm leading-relaxed text-ink/80">{row.content}</p>
                     ) : null}
                     {row.attachment_url ? (
-                      <a href={row.attachment_url} target="_blank" rel="noreferrer" className="mt-1 inline-block font-mono text-[10px] text-brand hover:underline">
+                      <a href={row.attachment_url} target="_blank" rel="noreferrer" className="mt-1 inline-block font-mono text-[10px] text-brand-deep hover:underline">
                         مرفق الطالب
                       </a>
                     ) : null}
@@ -476,7 +476,7 @@ export default async function TeacherPage() {
                                   placeholder="لينك الفيديو (mp4 أو hls)"
                                   className="min-w-0 flex-1 rounded-lg border border-line bg-white px-2 py-1 font-mono text-[10px] text-ink outline-none focus:border-brand"
                                 />
-                                <button type="submit" className="rounded-lg border border-line px-2 py-1 text-[10px] font-semibold text-ink/70 hover:border-brand hover:text-brand">
+                                <button type="submit" className="rounded-lg border border-line px-2 py-1 text-[10px] font-semibold text-ink/70 hover:border-brand hover:text-brand-deep">
                                   حفظ اللينك
                                 </button>
                               </form>
@@ -523,7 +523,7 @@ export default async function TeacherPage() {
                       placeholder="اسم وحدة جديدة (مثال: الوحدة الرابعة — الفيزياء الحديثة)"
                       className="min-w-0 flex-1 rounded-lg border border-line bg-paper px-2 py-1 text-[11px] text-ink outline-none focus:border-brand"
                     />
-                    <button type="submit" className="rounded-lg border border-line px-2.5 py-1 text-[11px] font-semibold text-ink/70 hover:border-brand hover:text-brand">
+                    <button type="submit" className="rounded-lg border border-line px-2.5 py-1 text-[11px] font-semibold text-ink/70 hover:border-brand hover:text-brand-deep">
                       أضف وحدة
                     </button>
                   </form>
@@ -534,7 +534,7 @@ export default async function TeacherPage() {
         </section>
 
         <p className="mt-8 text-xs text-muted">
-          <Link href="/account" className="text-brand hover:underline">حسابي</Link>
+          <Link href="/account" className="text-brand-deep hover:underline">حسابي</Link>
         </p>
       </main>
     </AppShell>

@@ -211,7 +211,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
                     </div>
                     <Link
                       href={`/certificate/${certificate.serial}`}
-                      className="shrink-0 text-[11px] font-bold text-brand underline decoration-brand/40 underline-offset-4"
+                      className="shrink-0 text-[11px] font-bold text-brand-deep underline decoration-brand/40 underline-offset-4"
                     >
                       افتح الشهادة
                     </Link>
@@ -259,7 +259,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
                 {dashboard.courses.map((course) => (
                   <li key={course.slug}>
                     <div className="flex items-baseline justify-between gap-2">
-                      <Link href={`/courses/${course.slug}`} className="truncate text-[12px] font-semibold text-ink transition hover:text-brand">
+                      <Link href={`/courses/${course.slug}`} className="truncate text-[12px] font-semibold text-ink transition hover:text-brand-deep">
                         {course.title}
                       </Link>
                       <span className="shrink-0 font-mono text-[10px] text-muted tnum">{course.pct}%</span>

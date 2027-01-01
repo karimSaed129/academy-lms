@@ -80,7 +80,7 @@ export default async function AdminPage() {
                   <div className="min-w-0">
                     <p className="truncate text-[12px] font-semibold text-ink">
                       {user.fullName}
-                      {user.id === viewer.id ? <span className="ms-1 text-[10px] text-brand">(إنت)</span> : null}
+                      {user.id === viewer.id ? <span className="ms-1 text-[10px] text-brand-deep">(إنت)</span> : null}
                       {!user.isActive ? <span className="ms-1 text-[10px] text-accent">موقوف</span> : null}
                     </p>
                     <p className="truncate font-mono text-[10px] text-muted">{user.email ?? "—"}</p>
@@ -164,7 +164,7 @@ export default async function AdminPage() {
               {data.courses.map((course) => (
                 <li key={course.id} className="px-4 py-2.5">
                   <div className="flex items-baseline justify-between gap-2">
-                    <Link href={`/courses/${course.slug}`} className="truncate text-[11px] font-semibold text-ink hover:text-brand">
+                    <Link href={`/courses/${course.slug}`} className="truncate text-[11px] font-semibold text-ink hover:text-brand-deep">
                       {course.title}
                     </Link>
                     <span className="shrink-0 font-mono text-[10px] text-muted tnum">

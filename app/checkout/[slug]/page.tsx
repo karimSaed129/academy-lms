@@ -67,9 +67,9 @@ export default async function CheckoutPage({ params }: PageProps<"/checkout/[slu
       <SiteHeader />
       <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-10">
         <nav className="text-xs text-muted">
-          <Link href="/" className="hover:text-brand">الرئيسية</Link>
+          <Link href="/" className="hover:text-brand-deep">الرئيسية</Link>
           <span className="mx-2">/</span>
-          <Link href={`/courses/${course.slug}`} className="hover:text-brand">{course.title}</Link>
+          <Link href={`/courses/${course.slug}`} className="hover:text-brand-deep">{course.title}</Link>
           <span className="mx-2">/</span>
           <span className="text-ink/70">إتمام الاشتراك</span>
         </nav>
