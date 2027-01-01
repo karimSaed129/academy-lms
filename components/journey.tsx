@@ -116,7 +116,7 @@ function CertificateVisual() {
         <span className="font-mono text-[8px] tracking-[0.16em] text-muted">CERTIFICATE</span>
       </div>
       <p className="mt-3 text-[12px] font-bold text-ink">شهادة إتمام — الفيزياء</p>
-      <p className="mt-1 font-mono text-[9px] text-muted">CERT-8F2A19C4</p>
+      <p className="mt-1 font-mono text-[9px] text-muted">NWT-2027-WKGU7Q</p>
       <div className="mt-3 flex items-center justify-between border-t border-line pt-2">
         <span className="text-[9px] text-muted">الصف الثالث الثانوي</span>
         <span className="font-mono text-[9px] text-brand">2027</span>
